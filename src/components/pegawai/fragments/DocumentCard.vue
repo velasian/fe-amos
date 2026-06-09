@@ -1,6 +1,6 @@
 <template>
   <div 
-    class="relative bg-white border border-slate-200 rounded-2xl p-4 flex flex-col hover:border-teal-300 hover:shadow-md transition-all group overflow-hidden"
+    class="relative bg-white border border-slate-200 rounded-2xl p-4 flex flex-col hover:border-teal-400 hover:shadow-lg transition-all group overflow-hidden h-44"
     :class="{ 'border-teal-500 ring-2 ring-teal-200 bg-teal-50/30': isDragging }"
     @dragover.prevent="isDragging = true"
     @dragenter.prevent="isDragging = true"
@@ -8,21 +8,27 @@
     @drop.prevent="handleDrop"
   >
     <!-- Background Decor -->
-    <div class="absolute -right-6 -bottom-6 opacity-5 pointer-events-none transition-transform group-hover:scale-110">
+    <div class="absolute -right-6 -bottom-6 opacity-5 pointer-events-none transition-transform group-hover:scale-110 z-0">
       <PhFileText :size="100" weight="fill" />
     </div>
 
     <!-- Header -->
     <div class="flex items-start justify-between mb-3 relative z-10 pointer-events-none">
-      <div class="p-2.5 rounded-xl flex items-center justify-center" :class="statusConfig.bgClass">
-        <component :is="statusConfig.icon" :size="20" :weight="statusConfig.iconWeight" :class="statusConfig.iconClass" />
+      <!-- Thumbnail for Images or Icon for Others -->
+      <div v-if="hasImagePreview" class="w-12 h-12 rounded-xl overflow-hidden shadow-sm border border-slate-200 shrink-0">
+        <img :src="doc.public_url" class="w-full h-full object-cover" alt="Thumbnail" />
       </div>
+      <div v-else class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" :class="statusConfig.bgClass">
+        <component :is="statusConfig.icon" :size="24" :weight="statusConfig.iconWeight" :class="statusConfig.iconClass" />
+      </div>
+      
+      <!-- Actions -->
       <div v-if="status !== 'empty'" class="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-auto">
-        <button class="p-1.5 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-colors" title="Lihat">
-          <PhEye :size="16" weight="bold" />
+        <button @click="$emit('view')" class="p-2 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-colors" title="Lihat">
+          <PhEye :size="18" weight="bold" />
         </button>
-        <button class="p-1.5 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-colors" title="Unduh">
-          <PhDownloadSimple :size="16" weight="bold" />
+        <button @click="$emit('download')" class="p-2 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-colors" title="Unduh">
+          <PhDownloadSimple :size="18" weight="bold" />
         </button>
       </div>
     </div>
@@ -33,7 +39,7 @@
       <h4 class="text-sm font-bold text-slate-800 leading-tight mb-2 line-clamp-2" :title="title">{{ title }}</h4>
       
       <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
-        <span class="text-xs font-bold px-2 py-0.5 rounded-md" :class="statusConfig.badgeClass">
+        <span class="text-xs font-bold px-2.5 py-1 rounded-md" :class="statusConfig.badgeClass">
           {{ statusConfig.label }}
         </span>
         <span v-if="date" class="text-[10px] font-medium text-slate-400">{{ date }}</span>
@@ -84,10 +90,20 @@ const props = defineProps({
     type: String,
     default: 'empty', // verified, pending, expired, empty
   },
-  date: String
+  date: String,
+  doc: {
+    type: Object,
+    default: null
+  }
 })
 
-const emit = defineEmits(['upload'])
+const hasImagePreview = computed(() => {
+  if (!props.doc || !props.doc.public_url) return false;
+  const t = props.doc.file_type;
+  return t === '.jpg' || t === '.jpeg' || t === '.png' || t === '.webp';
+})
+
+const emit = defineEmits(['upload', 'view', 'download'])
 
 const isDragging = ref(false)
 const fileInput = ref(null)
@@ -123,12 +139,12 @@ const statusConfig = computed(() => {
   switch(props.status) {
     case 'verified':
       return {
-        label: 'Terverifikasi',
+        label: 'Diupload',
         icon: PhCheckCircle,
         iconWeight: 'fill',
-        bgClass: 'bg-emerald-50 border border-emerald-100',
-        iconClass: 'text-emerald-500',
-        badgeClass: 'bg-emerald-50 text-emerald-700'
+        bgClass: 'bg-teal-50 border border-teal-100',
+        iconClass: 'text-teal-500',
+        badgeClass: 'bg-teal-50 text-teal-700'
       }
     case 'pending':
       return {

@@ -9,6 +9,12 @@ const api = axios.create({
 
 // Request Interceptor
 api.interceptors.request.use(config => {
+  // Jika mengirim file (FormData), hapus Content-Type default agar browser bisa otomatis 
+  // mengatur multipart/form-data beserta string boundary-nya.
+  if (config.data instanceof FormData) {
+    delete config.headers['Content-Type']
+  }
+
   const authData = localStorage.getItem('amos-auth')
   if (authData) {
     try {

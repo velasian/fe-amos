@@ -17,7 +17,16 @@ export const useToastStore = defineStore('toast', {
       
       setTimeout(() => {
         this.remove(id)
-      }, toast.duration || 3000)
+      }, toast.duration || 5000) // Diperpanjang sedikit agar progress terlihat
+      
+      return id
+    },
+    update(id, message, title) {
+      const index = this.toasts.findIndex(t => t.id === id)
+      if (index !== -1) {
+        if (message) this.toasts[index].message = message
+        if (title) this.toasts[index].title = title
+      }
     },
     remove(id) {
       const index = this.toasts.findIndex(t => t.id === id)
@@ -25,11 +34,14 @@ export const useToastStore = defineStore('toast', {
         this.toasts.splice(index, 1)
       }
     },
-    success(message, title = 'Success') {
-      this.add({ type: 'success', title, message })
+    success(message, title = 'Success', duration = 3000) {
+      return this.add({ type: 'success', title, message, duration })
     },
-    error(message, title = 'Error') {
-      this.add({ type: 'error', title, message })
+    error(message, title = 'Error', duration = 3000) {
+      return this.add({ type: 'error', title, message, duration })
+    },
+    info(message, title = 'Info', duration = 5000) {
+      return this.add({ type: 'info', title, message, duration })
     }
   }
 })

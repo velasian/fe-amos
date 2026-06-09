@@ -177,7 +177,7 @@
         <div v-else-if="activeTab === 'Kontrak'" key="kontrak" class="space-y-6">
           <div class="flex items-center justify-between mb-6 border-b border-slate-100 pb-4">
              <h3 class="text-lg font-extrabold text-slate-800">Manajemen Kontrak</h3>
-             <button class="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition-colors shadow-sm">
+             <button @click="openAddContractModal" class="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition-colors shadow-sm">
                <PhPlus :size="16" weight="bold" /> Tambah Kontrak
              </button>
           </div>
@@ -198,11 +198,11 @@
                       <td class="px-5 py-4 font-bold text-slate-800">{{ c.decree_number }}</td>
                       <td class="px-5 py-4 text-slate-600">{{ c.contract_type?.name }}</td>
                       <td class="px-5 py-4 text-slate-600">{{ formatDate(c.start_date) }}</td>
-                      <td class="px-5 py-4 text-slate-600">{{ c.end_date ? formatDate(c.end_date) : 'Permanen' }}</td>
+                      <td class="px-5 py-4 text-slate-600">{{ isPermanent(c.end_date) ? 'Permanen' : formatDate(c.end_date) }}</td>
                       <td class="px-5 py-4 text-right">
                          <div class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                           <button class="p-1.5 text-teal-600 hover:bg-teal-50 rounded-lg transition-colors"><PhPencilSimple :size="16" weight="bold" /></button>
-                           <button class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"><PhTrash :size="16" weight="bold" /></button>
+                           <button @click="openEditContractModal(c)" class="p-1.5 text-teal-600 hover:bg-teal-50 rounded-lg transition-colors"><PhPencilSimple :size="16" weight="bold" /></button>
+                           <button @click="confirmDeleteContract(c.id)" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"><PhTrash :size="16" weight="bold" /></button>
                          </div>
                       </td>
                    </tr>
@@ -220,32 +220,115 @@
             <h3 class="text-sm font-bold text-teal-800 uppercase tracking-wider flex items-center gap-2">
               <PhFolderNotchOpen :size="18" class="text-teal-600" /> Arsip Digital & Berkas
             </h3>
+            <!-- Indikator loading saat sedang mengambil/mengunggah dokumen -->
+            <span v-if="docLoading" class="text-xs font-medium text-teal-600 animate-pulse">Memproses...</span>
           </div>
           
+          <!-- Grid kartu dokumen, setiap kartu memanggil handleDocumentUpload saat file diunggah -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
-            <DocumentCard title="Kartu Tanda Penduduk" short="KTP" status="empty" />
-            <DocumentCard title="Kartu Keluarga" short="KK" status="empty" />
-            <DocumentCard title="NPWP" short="NPWP" status="empty" />
-            <DocumentCard title="Surat Izin Mengemudi" short="SIM" status="empty" />
-            <DocumentCard title="BPJS Kesehatan" short="BPJS KES" status="empty" />
-            <DocumentCard title="BPJS Ketenagakerjaan" short="BPJS TK" status="empty" />
+            <DocumentCard 
+              v-for="doc in documentTypes" 
+              :key="doc.category"
+              :title="doc.title" 
+              :short="doc.short" 
+              :status="getDocStatus(doc.category)"
+              :date="getDocDate(doc.category)"
+              :doc="uploadedDocs[doc.category]"
+              @upload="handleDocumentUpload($event, doc.category)"
+              @view="handleViewDoc(doc.category)"
+              @download="handleDownloadDoc(doc.category)"
+            />
           </div>
+
+          <!-- Modal Preview Gambar -->
+          <transition name="fade">
+            <div v-if="previewDoc" class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-slate-900/90 backdrop-blur-sm" @click="previewDoc = null">
+              <div class="relative w-full max-w-4xl max-h-full flex flex-col items-center justify-center animate-fade-in-up" @click.stop>
+                <button @click="previewDoc = null" class="absolute -top-12 right-0 text-white hover:text-teal-400 bg-slate-800/50 hover:bg-slate-800 p-2 rounded-full transition-all">
+                  <PhX :size="24" weight="bold" />
+                </button>
+                <img :src="previewDoc.public_url" class="max-w-full max-h-[75vh] object-contain rounded-2xl shadow-2xl ring-4 ring-white/10" alt="Preview Gambar" />
+                <div class="mt-6 text-white text-center">
+                  <h4 class="text-xl font-bold tracking-wide">{{ documentTypes.find(d => d.category === previewDoc.category)?.title || previewDoc.file_name }}</h4>
+                  <button @click="handleDownloadDoc(previewDoc.category)" class="mt-4 inline-flex items-center gap-2 px-6 py-3 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-teal-900/50 hover:-translate-y-0.5">
+                    <PhDownloadSimple :size="18" weight="bold" /> Unduh Dokumen
+                  </button>
+                </div>
+              </div>
+            </div>
+          </transition>
         </div>
       </transition>
     </div>
+
+    <!-- Modal Manajemen Kontrak -->
+    <!-- Modal Manajemen Kontrak -->
+    <AmosModal 
+      v-model="showContractModal" 
+      :title="isEditingContract ? 'Edit Kontrak' : 'Tambah Kontrak'"
+    >
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1.5 ml-1">Tipe Kontrak</label>
+          <BaseSelect 
+            v-model="contractForm.contract_type_id" 
+            :options="contractTypeOptions" 
+            placeholder="Pilih Tipe Kontrak" 
+          />
+        </div>
+        
+        <AmosInput 
+          label="No SK / Kontrak" 
+          type="text" 
+          v-model="contractForm.decree_number" 
+          placeholder="Masukkan nomor surat..." 
+        />
+        
+        <div class="grid grid-cols-2 gap-4">
+          <AmosInput 
+            label="Tanggal Mulai" 
+            type="date" 
+            v-model="contractForm.start_date" 
+          />
+          <AmosInput 
+            v-if="!isContractTypePermanent"
+            label="Tanggal Selesai" 
+            type="date" 
+            v-model="contractForm.end_date" 
+          />
+        </div>
+      </div>
+      
+      <template #footer>
+        <AmosButton variant="secondary" @click="showContractModal = false">Batal</AmosButton>
+        <AmosButton variant="primary" @click="saveContract" :loading="saving">
+          {{ saving ? 'Menyimpan...' : 'Simpan Kontrak' }}
+        </AmosButton>
+      </template>
+    </AmosModal>
 
   </div>
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, watch, onMounted, computed } from 'vue'
 import { 
   PhArrowLeft, PhUser, PhBriefcase, PhFolderNotchOpen, 
   PhIdentificationBadge, PhFileText, PhTShirt, PhCreditCard, PhPhoneCall,
-  PhUsers, PhPencilSimple, PhPlus, PhTrash
+  PhUsers, PhPencilSimple, PhPlus, PhTrash, PhX, PhDownloadSimple
 } from '@phosphor-icons/vue'
 import DetailItem from './fragments/DetailItem.vue'
 import DocumentCard from './fragments/DocumentCard.vue'
+import AmosModal from '../ui/AmosModal.vue'
+import AmosInput from '../ui/AmosInput.vue'
+import AmosButton from '../ui/AmosButton.vue'
+import BaseSelect from '../common/BaseSelect.vue'
+import api from '../../api/axios' // HTTP client untuk berkomunikasi dengan backend API
+import { useToastStore } from '../../stores/toast' // Store untuk menampilkan notifikasi toast
+import imageCompression from 'browser-image-compression' // Library untuk kompresi gambar
+
+// Inisialisasi toast store agar bisa menampilkan pesan sukses/error ke pengguna
+const toast = useToastStore()
 
 const props = defineProps({
   employee: {
@@ -254,7 +337,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['close', 'save'])
+const emit = defineEmits(['close', 'save', 'refresh'])
 
 const tabs = ['Biodata', 'Kepegawaian', 'Kontrak', 'Dokumen']
 const activeTab = ref('Biodata')
@@ -265,6 +348,243 @@ const editMode = reactive({
 })
 
 const form = reactive({})
+
+// State Master Data
+const contractTypes = ref([])
+
+onMounted(async () => {
+  try {
+    const res = await api.get('/masters/contract-types')
+    contractTypes.value = res.data?.data || []
+  } catch (err) {
+    console.error('Failed to fetch contract types', err)
+  }
+})
+
+// =============================================
+// DOKUMEN: State & Konfigurasi
+// =============================================
+
+// Daftar jenis dokumen yang ditampilkan sebagai kartu di tab Dokumen.
+// Setiap item memiliki: title (nama lengkap), short (singkatan), category (kunci API).
+const documentTypes = [
+  { title: 'Kartu Tanda Penduduk', short: 'KTP', category: 'ktp' },
+  { title: 'Kartu Keluarga', short: 'KK', category: 'kk' },
+  { title: 'NPWP', short: 'NPWP', category: 'npwp' },
+  { title: 'Surat Izin Mengemudi', short: 'SIM', category: 'sim' },
+  { title: 'BPJS Kesehatan', short: 'BPJS KES', category: 'bpjs_kesehatan' },
+  { title: 'BPJS Ketenagakerjaan', short: 'BPJS TK', category: 'bpjs_ketenagakerjaan' },
+]
+
+// State untuk menyimpan file dokumen yang sudah terupload (dari API)
+const uploadedDocs = ref({})
+// State loading saat proses upload/fetch dokumen
+const docLoading = ref(false)
+// State untuk menyimpan data dokumen yang sedang di-preview
+const previewDoc = ref(null)
+
+// Mengambil data dokumen dari API saat tab Dokumen dibuka.
+// Menggunakan `watch` agar data hanya di-fetch saat tab aktif berubah ke 'Dokumen'.
+watch(activeTab, async (newTab) => {
+  if (newTab === 'Dokumen' && props.employee?.id) {
+    await fetchDocuments()
+  }
+})
+
+/**
+ * fetchDocuments — Mengambil semua file dokumen milik pegawai dari backend.
+ * Endpoint: GET /files?entity_type=employee&entity_id={id}
+ * Hasilnya disimpan ke `uploadedDocs` sebagai map { category: fileData }
+ */
+const fetchDocuments = async () => {
+  try {
+    docLoading.value = true
+    // Panggil API untuk mengambil semua file yang terkait dengan pegawai ini
+    const response = await api.get('/files', {
+      params: {
+        entity_type: 'employee',   // Tipe entitas = pegawai
+        entity_id: props.employee.id // ID pegawai yang sedang dilihat
+      }
+    })
+    // Konversi array file menjadi object map berdasarkan category untuk lookup cepat O(1)
+    const files = response.data?.data || []
+    const docsMap = {}
+    files.forEach(file => {
+      // Jika ada lebih dari satu file per kategori, simpan yang terbaru (terakhir di array)
+      docsMap[file.category] = file
+    })
+    uploadedDocs.value = docsMap
+  } catch (err) {
+    console.error('Gagal mengambil dokumen:', err)
+  } finally {
+    docLoading.value = false
+  }
+}
+
+/**
+ * getDocStatus — Menentukan status tampilan kartu dokumen berdasarkan apakah file sudah ada.
+ * @param {string} category - Kategori dokumen (misal: 'ktp', 'npwp')
+ * @returns {string} 'verified' jika sudah ada file, 'empty' jika belum
+ */
+const getDocStatus = (category) => {
+  return uploadedDocs.value[category] ? 'verified' : 'empty'
+}
+
+/**
+ * getDocDate — Mengambil tanggal upload file untuk ditampilkan di kartu.
+ * @param {string} category - Kategori dokumen
+ * @returns {string|null} Tanggal upload dalam format lokal, atau null jika belum ada
+ */
+const getDocDate = (category) => {
+  const doc = uploadedDocs.value[category]
+  if (!doc) return null
+  // Konversi ISO date string ke format tanggal lokal Indonesia
+  return formatDate(doc.created_at)
+}
+
+/**
+ * handleDocumentUpload — Menangani event upload file dari komponen DocumentCard.
+ * Mengirim file ke backend via POST /files/upload (multipart/form-data).
+ * @param {Object} payload - Object berisi { file: File, docType: string } dari DocumentCard
+ * @param {string} category - Kategori dokumen untuk penyimpanan di MinIO
+ */
+const handleDocumentUpload = async (payload, category) => {
+  // Validasi: pastikan employee ID tersedia sebelum upload
+  if (!props.employee?.id) {
+    toast.error('Data pegawai belum dimuat')
+    return
+  }
+
+  try {
+    docLoading.value = true
+    
+    let fileToUpload = payload.file
+    
+    let toastId = null
+    // Kompres otomatis jika file adalah gambar (untuk menghemat storage MinIO)
+    if (fileToUpload.type.startsWith('image/')) {
+      toastId = toast.info('Mengompresi gambar... 0%', 'Memproses File', 10000)
+      const options = {
+        maxSizeMB: 1,          // Maksimal 1MB
+        maxWidthOrHeight: 1920, // Dimensi maksimal 1920px (FHD)
+        useWebWorker: true,
+        onProgress: (progress) => {
+          if (toastId) {
+            toast.update(toastId, `Mengompresi gambar... ${progress}%`)
+          }
+        }
+      }
+      try {
+        fileToUpload = await imageCompression(fileToUpload, options)
+        if (toastId) toast.update(toastId, 'Kompresi selesai, mengirim ke server... 100%')
+      } catch (error) {
+        console.warn('Kompresi gambar gagal, menggunakan file asli', error)
+        if (toastId) toast.update(toastId, 'Kompresi dilewati, mengirim file asli...')
+      }
+    } else {
+      toastId = toast.info('Menyiapkan dokumen untuk diunggah...', 'Memproses File', 10000)
+    }
+
+    // Siapkan FormData untuk mengirim file (multipart/form-data)
+    const formData = new FormData()
+    formData.append('file', fileToUpload, payload.file.name) // Explicit filename needed for Blob from imageCompression
+    formData.append('entity_type', 'employee')      // Tipe entitas = pegawai
+    formData.append('entity_id', props.employee.id)  // ID pegawai pemilik dokumen
+    formData.append('category', category)            // Kategori dokumen (ktp, npwp, dll)
+
+    // Kirim ke backend dengan FormData murni, biarkan axios mengatur header dan boundary
+    const response = await api.post('/files/upload', formData)
+
+    // Simpan hasil upload ke state lokal agar kartu langsung berubah status
+    if (response.data?.data) {
+      uploadedDocs.value[category] = response.data.data
+    }
+
+    // Tampilkan notifikasi sukses ke pengguna, dan buang toast lama
+    if (toastId) toast.remove(toastId)
+    toast.success(`Dokumen ${payload.docType} berhasil diunggah`)
+  } catch (err) {
+    // Tampilkan pesan error dari backend, atau fallback ke pesan umum
+    const msg = err.response?.data?.message || 'Gagal mengunggah dokumen'
+    toast.error(msg)
+    console.error('Upload error:', err)
+  } finally {
+    docLoading.value = false
+  }
+}
+
+/**
+ * handleViewDoc — Membuka file dokumen di tab baru browser.
+ * Menggunakan presigned URL dari MinIO agar file bisa diakses sementara (15 menit).
+ * @param {string} category - Kategori dokumen yang ingin dilihat
+ */
+const handleViewDoc = async (category) => {
+  const doc = uploadedDocs.value[category]
+  if (!doc) return
+  
+  // Jika file adalah gambar, tampilkan di modal preview
+  const ext = doc.file_type?.toLowerCase() || ''
+  if (ext === '.jpg' || ext === '.jpeg' || ext === '.png' || ext === '.webp') {
+    previewDoc.value = doc
+    return
+  }
+
+  // Jika bukan gambar (misal PDF), tetap buka di tab baru pakai URL presigned
+  try {
+    const res = await api.get(`/files/${doc.id}/download`)
+    const url = res.data?.data?.download_url
+    if (url) {
+      window.open(url, '_blank') // Buka di tab baru untuk PDF
+    }
+  } catch (err) {
+    toast.error('Gagal membuka dokumen')
+  }
+}
+
+/**
+ * handleDownloadDoc — Mengunduh file dokumen ke komputer pengguna.
+ * Sekarang backend sudah menambahkan Header Content-Disposition: attachment, 
+ * jadi link ini dipastikan akan mendownload file, bukan membukanya di browser.
+ * @param {string} category - Kategori dokumen yang ingin diunduh
+ */
+const handleDownloadDoc = async (category) => {
+  const doc = uploadedDocs.value[category]
+  if (!doc) return
+  
+  const toastId = toast.info('Menyiapkan unduhan... 0%', 'Mengunduh', 10000)
+  let fakeProgress = 0
+  const progressInterval = setInterval(() => {
+    fakeProgress += Math.floor(Math.random() * 20) + 10
+    if (fakeProgress > 90) fakeProgress = 90
+    toast.update(toastId, `Menyiapkan unduhan... ${fakeProgress}%`)
+  }, 300)
+
+  try {
+    // Minta URL presigned dari backend (sudah diset force download)
+    const res = await api.get(`/files/${doc.id}/download`)
+    const url = res.data?.data?.download_url
+    if (url) {
+      clearInterval(progressInterval)
+      toast.update(toastId, `Menghubungkan ke server... 100%`)
+      
+      // Gunakan iframe tersembunyi agar tidak membuka tab baru sama sekali
+      let iframe = document.getElementById('download-iframe')
+      if (!iframe) {
+        iframe = document.createElement('iframe')
+        iframe.id = 'download-iframe'
+        iframe.style.display = 'none'
+        document.body.appendChild(iframe)
+      }
+      iframe.src = url
+      
+      setTimeout(() => toast.remove(toastId), 1500)
+    }
+  } catch (err) {
+    clearInterval(progressInterval)
+    toast.remove(toastId)
+    toast.error('Gagal mengunduh dokumen')
+  }
+}
 
 const toggleEdit = (tab) => {
   // Salin data ke form sebelum edit
@@ -321,8 +641,96 @@ const formatDate = (dateString) => {
   if (!dateString) return '-'
   const d = new Date(dateString)
   if (isNaN(d.getTime())) return '-'
+  if (d.getFullYear() <= 1900 || d.getFullYear() > 2050) return '-' // Zero date from Go or PKWTT fallback / Excel Epoch 1900
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des']
   return `${d.getDate().toString().padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`
+}
+
+const isPermanent = (dateString) => {
+  if (!dateString) return true
+  const d = new Date(dateString)
+  return d.getFullYear() <= 1900 || d.getFullYear() > 2050
+}
+
+// --- Fitur Manajemen Kontrak ---
+const showContractModal = ref(false)
+const isEditingContract = ref(false)
+const saving = ref(false)
+const contractForm = ref({ id: null, contract_type_id: 1, decree_number: '', start_date: '', end_date: '' })
+
+// Opsi untuk BaseSelect berdasarkan data yang difetch
+const contractTypeOptions = computed(() => {
+  return contractTypes.value.map(ct => ({
+    value: ct.id,
+    label: ct.name
+  }))
+})
+
+// Hitung reaktif apakah tipe kontrak yang dipilih adalah Permanen/PKWTT
+const isContractTypePermanent = computed(() => {
+  const ct = contractTypes.value.find(c => c.id === contractForm.value.contract_type_id)
+  if (!ct) return false
+  return ct.name.toLowerCase().includes('pkwtt') || ct.name.toLowerCase().includes('permanen')
+})
+
+const openAddContractModal = () => {
+  isEditingContract.value = false
+  contractForm.value = {
+    id: null,
+    contract_type_id: contractTypes.value.length > 0 ? contractTypes.value[0].id : 1,
+    decree_number: '',
+    start_date: '',
+    end_date: ''
+  }
+  showContractModal.value = true
+}
+
+const openEditContractModal = (c) => {
+  isEditingContract.value = true
+  contractForm.value = {
+    id: c.id,
+    contract_type_id: c.contract_type_id || 1,
+    decree_number: c.decree_number || '',
+    start_date: c.start_date ? c.start_date.split('T')[0] : '',
+    end_date: c.end_date && !isPermanent(c.end_date) ? c.end_date.split('T')[0] : ''
+  }
+  showContractModal.value = true
+}
+
+const saveContract = async () => {
+  if (!isContractTypePermanent.value && (!contractForm.value.end_date || contractForm.value.end_date < contractForm.value.start_date)) {
+    toast.error('Tanggal Selesai harus diisi dan valid untuk kontrak Non-Permanen')
+    return
+  }
+  
+  saving.value = true
+  try {
+    if (isEditingContract.value) {
+      await api.put(`/employees/contracts/${contractForm.value.id}`, contractForm.value)
+      toast.success('Kontrak berhasil diperbarui')
+    } else {
+      await api.post(`/employees/${props.employee.id}/contracts`, contractForm.value)
+      toast.success('Kontrak berhasil ditambahkan')
+    }
+    showContractModal.value = false
+    emit('refresh')
+  } catch (err) {
+    const msg = err.response?.data?.error || 'Gagal menyimpan kontrak'
+    toast.error(msg)
+  } finally {
+    saving.value = false
+  }
+}
+
+const confirmDeleteContract = async (id) => {
+  if (!confirm('Apakah Anda yakin ingin menghapus data riwayat kontrak ini?')) return
+  try {
+    await api.delete(`/employees/contracts/${id}`)
+    toast.success('Kontrak berhasil dihapus')
+    emit('refresh')
+  } catch (err) {
+    toast.error('Gagal menghapus kontrak')
+  }
 }
 </script>
 

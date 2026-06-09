@@ -1,14 +1,12 @@
 <template>
-  <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
-    <!-- Backdrop -->
-    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" @click="handleBackdropClick"></div>
-
-    <!-- Modal Content -->
-    <div 
-      class="relative bg-white rounded-3xl shadow-2xl w-full overflow-hidden flex flex-col animate-fade-in-up transition-all duration-300"
-      :class="step === 1 ? 'max-w-xl' : 'max-w-5xl h-[85vh]'"
-    >
-      <!-- Header -->
+  <AmosModal 
+    :modelValue="isOpen" 
+    @update:modelValue="handleClose"
+    :maxWidth="step === 1 ? 'xl' : '5xl'"
+    :modalClass="step === 2 ? 'h-[85vh]' : ''"
+    :closeOnOutsideClick="step === 1"
+  >
+    <template #header>
       <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
         <div class="flex items-center gap-3">
           <div class="p-2 bg-emerald-50 border border-emerald-100 text-emerald-600 rounded-xl">
@@ -25,6 +23,7 @@
           <PhX :size="20" weight="bold" />
         </button>
       </div>
+    </template>
 
       <!-- STEP 1: UPLOAD -->
       <div v-if="step === 1" class="p-6 sm:p-8 space-y-6 bg-slate-50/30">
@@ -171,47 +170,49 @@
       </div>
 
       <!-- Footer Actions -->
-      <div class="px-6 sm:px-8 py-5 bg-white border-t border-slate-100 flex items-center justify-between shrink-0">
-        <button @click="handleCancel" class="px-6 py-2.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl font-bold transition-all text-sm">
-          {{ step === 2 ? 'Batal Import' : 'Tutup' }}
-        </button>
-        
-        <button 
-          v-if="step === 1"
-          @click="processStaging" 
-          :disabled="!selectedFile || isProcessing"
-          class="flex items-center gap-2 px-8 py-2.5 rounded-xl font-bold transition-all text-sm shadow-sm"
-          :class="(!selectedFile || isProcessing) ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200' : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white hover:shadow-md hover:-translate-y-0.5 shadow-blue-500/20'"
-        >
-          <PhSpinner v-if="isProcessing" :size="18" class="animate-spin" />
-          <PhFileSearch v-else :size="18" weight="bold" />
-          {{ isProcessing ? 'Memproses File...' : 'Review Data' }}
-        </button>
-        
-        <button 
-          v-if="step === 2"
-          @click="commitImport" 
-          :disabled="stagingSummary.valid === 0 || isUploading"
-          class="flex items-center gap-2 px-8 py-2.5 rounded-xl font-bold transition-all text-sm shadow-sm"
-          :class="(stagingSummary.valid === 0 || isUploading) ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200' : 'bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white hover:shadow-md hover:-translate-y-0.5 shadow-teal-500/20'"
-        >
-          <PhSpinner v-if="isUploading" :size="18" class="animate-spin" />
-          <PhUploadSimple v-else :size="18" weight="bold" />
-          {{ isUploading ? 'Menyimpan...' : `Import ${stagingSummary.valid} Data Valid` }}
-        </button>
-      </div>
-
-    </div>
-  </div>
+      <template #footer>
+        <div class="w-full flex items-center justify-between">
+          <AmosButton variant="ghost" @click="handleCancel" class="font-bold">
+            {{ step === 2 ? 'Batal Import' : 'Tutup' }}
+          </AmosButton>
+          
+          <AmosButton 
+            v-if="step === 1"
+            variant="primary"
+            @click="processStaging" 
+            :disabled="!selectedFile || isProcessing"
+            :loading="isProcessing"
+          >
+            <template #prefix v-if="!isProcessing"><PhFileSearch :size="18" weight="bold" /></template>
+            {{ isProcessing ? 'Memproses File...' : 'Review Data' }}
+          </AmosButton>
+          
+          <AmosButton 
+            v-if="step === 2"
+            variant="primary"
+            @click="commitImport" 
+            :disabled="stagingSummary.valid === 0 || isUploading"
+            :loading="isUploading"
+          >
+            <template #prefix v-if="!isUploading"><PhUploadSimple :size="18" weight="bold" /></template>
+            {{ isUploading ? 'Menyimpan...' : `Import ${stagingSummary.valid} Data Valid` }}
+          </AmosButton>
+        </div>
+      </template>
+  </AmosModal>
 </template>
 
 <script setup>
 import { ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { 
   PhX, PhInfo, PhDownloadSimple, PhCloudArrowUp, 
   PhMicrosoftExcelLogo, PhSpinner, PhUploadSimple,
   PhUsers, PhCheckCircle, PhWarningCircle, PhCopy, PhFileSearch
 } from '@phosphor-icons/vue'
+import AmosModal from '../ui/AmosModal.vue'
+import AmosButton from '../ui/AmosButton.vue'
+import { usePegawaiStore } from '../../stores/pegawai'
 
 const props = defineProps({
   isOpen: Boolean
@@ -219,6 +220,8 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'uploaded'])
 
+const pegawaiStore = usePegawaiStore()
+const router = useRouter()
 const fileInput = ref(null)
 const selectedFile = ref(null)
 const isDragging = ref(false)
@@ -227,7 +230,8 @@ const isUploading = ref(false)
 
 const step = ref(1)
 
-// Mock Data Staging
+// Staging State
+const currentBatchId = ref('')
 const stagingSummary = ref({ total: 0, valid: 0, error: 0, duplicate: 0 })
 const stagingData = ref([])
 
@@ -282,8 +286,12 @@ const formatFileSize = (bytes) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
 }
 
-const downloadTemplate = () => {
-  alert('Mengunduh template_import_pegawai.xlsx...')
+const downloadTemplate = async () => {
+  try {
+    await pegawaiStore.downloadTemplate()
+  } catch (error) {
+    alert('Gagal mengunduh template Excel.')
+  }
 }
 
 // ------------------------------------
@@ -295,44 +303,31 @@ const processStaging = async () => {
   isProcessing.value = true
   
   try {
-    // Simulasi API Parsing Excel ke Staging
-    await new Promise(resolve => setTimeout(resolve, 1500))
+    const data = await pegawaiStore.uploadImport(selectedFile.value)
+    currentBatchId.value = data.batch_id
     
-    // Mock Data Review Staging
-    stagingSummary.value = {
-      total: 5,
-      valid: 3,
-      error: 1,
-      duplicate: 1
-    }
-    
-    stagingData.value = [
-      { status: 'VALID', nrp: 'AM9021', name: 'Budi Santoso', jobSite: 'BRE', position: 'Operator', errorMsg: '' },
-      { status: 'VALID', nrp: 'AM9022', name: 'Siti Aminah', jobSite: 'HO', position: 'HR Staff', errorMsg: '' },
-      { status: 'ERROR', nrp: '', name: 'Agus Salim', jobSite: 'AGMR', position: 'Driver', errorMsg: 'NRP Kosong' },
-      { status: 'DUPLICATE', nrp: 'AM122076', name: 'Abdul Hadi', jobSite: 'BRE', position: 'Driver', errorMsg: 'NRP sudah ada di database' },
-      { status: 'VALID', nrp: 'AM9023', name: 'Joko Widodo', jobSite: 'BRE', position: 'Mekanik', errorMsg: '' }
-    ]
-    
-    step.value = 2 // Pindah ke layar review
+    // Save batch ID and redirect to draft page
+    sessionStorage.setItem("import_batch_id", data.batch_id)
+    emit('close')
+    router.push("/pegawai/import-draft")
   } catch (error) {
-    alert('Gagal memproses file. Silakan coba lagi.')
+    alert('Gagal memproses file: ' + (pegawaiStore.error || error.message))
   } finally {
     isProcessing.value = false
   }
 }
 
 const commitImport = async () => {
-  if (stagingSummary.value.valid === 0) return
+  if (stagingSummary.value.valid === 0 || !currentBatchId.value) return
   isUploading.value = true
   
   try {
-    // Simulasi API Commit Staging
-    await new Promise(resolve => setTimeout(resolve, 2000))
+    await pegawaiStore.commitImport(currentBatchId.value)
+    alert('Berhasil menyimpan data pegawai!')
     emit('uploaded', selectedFile.value) // Kasih tau parent kalo sukses
     step.value = 1
   } catch (error) {
-    alert('Gagal menyimpan data import.')
+    alert('Gagal menyimpan data import: ' + (pegawaiStore.error || error.message))
   } finally {
     isUploading.value = false
   }

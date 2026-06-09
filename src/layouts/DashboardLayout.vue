@@ -49,15 +49,8 @@
                 <div v-show="item.isExpanded" class="flex flex-col gap-1 pl-12 pr-4 py-1">
                   <template v-for="sub in item.subItems" :key="sub.name">
                     
-                    <!-- Sub-menu Coming Soon -->
-                    <div v-if="sub.comingSoon" class="flex items-center justify-between py-2 text-xs font-medium text-gray-500 cursor-not-allowed opacity-60">
-                      <span>{{ sub.name }}</span>
-                      <span class="text-[8px] bg-gray-800 text-gray-400 px-1.5 py-0.5 rounded-md border border-gray-700">Soon</span>
-                    </div>
-
                     <!-- Sub-menu Aktif -->
                     <router-link 
-                      v-else
                       :to="sub.path"
                       class="flex items-center justify-between py-2 text-xs font-medium transition-colors"
                       :class="isActive(sub.path) ? 'text-white' : 'text-gray-400 hover:text-white'"
@@ -75,23 +68,8 @@
 
             <!-- Jika Menu Berdiri Sendiri (Tanpa Sub-menu) -->
             <template v-else>
-              <!-- If coming soon, render as div instead of router-link to prevent routing -->
-              <div 
-                v-if="item.comingSoon"
-                class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium text-gray-500 cursor-not-allowed opacity-60 shrink-0"
-              >
-                <div class="text-gray-500">
-                  <span v-html="item.icon" class="w-5 h-5 block"></span>
-                </div>
-                <span>{{ item.name }}</span>
-                <span class="ml-auto text-[9px] bg-gray-800 text-gray-400 px-2 py-0.5 rounded-full border border-gray-700">
-                  Soon
-                </span>
-              </div>
-
               <!-- Active Nav Link -->
               <router-link 
-                v-else
                 :to="item.path"
                 class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition-all group shrink-0"
                 :class="isActive(item.path) ? 'bg-white/10 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-white'"
@@ -155,7 +133,7 @@
     </aside>
 
     <!-- Main Content Area -->
-    <main class="flex-1 h-full py-4 pr-4 pl-0">
+    <main class="flex-1 min-w-0 h-full py-4 pr-4 pl-0">
       <div class="w-full h-full bg-[#F9FAFB] rounded-2xl shadow-2xl overflow-hidden relative flex flex-col">
         
         <!-- Header Top Bar (Lebih ramping dengan h-16) -->
@@ -307,52 +285,48 @@ const menuItems = ref([
   {
     name: 'Ringkasan',
     path: '/',
-    icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>`,
-    comingSoon: false
+    icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>`
   },
   {
     name: 'Kepegawaian',
     icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>`,
     isExpanded: false,
     subItems: [
-      { name: 'Data Pegawai', path: '/pegawai', comingSoon: false },
-      { name: 'MCU', path: '/mcu', comingSoon: false },
-      { name: 'Cuti', path: '/cuti', comingSoon: true },
-      { name: 'Slip Gaji', path: '/slip-gaji', comingSoon: true }
+      { name: 'Data Pegawai', path: '/pegawai' },
+      { name: 'MCU', path: '/mcu' },
+      { name: 'Cuti', path: '/cuti' },
+      { name: 'Slip Gaji', path: '/slip-gaji' }
     ]
   },
   {
-    name: 'Kehadiran',
+    name: 'Absensi & Perangkat',
     icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
     isExpanded: false,
     subItems: [
-      { name: 'Rekapitulasi', path: '/kehadiran', comingSoon: true },
-      { name: 'NFC System', path: '/nfc', comingSoon: true }
+      { name: 'Rekapitulasi', path: '/kehadiran' },
+      { name: 'Log Kehadiran', path: '/live-log' },
+      { name: 'Sistem NFC', path: '/nfc' }
     ]
   },
   {
     name: 'Pengumuman',
     path: '/pengumuman',
-    icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-3.14 8.167-7.218A1.002 1.002 0 0118 0a1 1 0 011 1v12a1 1 0 01-1 1 1 1 0 01-.986-.827A8.001 8.001 0 0010.5 6.818v7.364a8.001 8.001 0 007.514-6.49M5.436 13.683L4.147 9.851a1.76 1.76 0 00-3.351-.013L0 13.683m5.436 0H0"/></svg>`,
-    comingSoon: true
+    icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-3.14 8.167-7.218A1.002 1.002 0 0118 0a1 1 0 011 1v12a1 1 0 01-1 1 1 1 0 01-.986-.827A8.001 8.001 0 0010.5 6.818v7.364a8.001 8.001 0 007.514-6.49M5.436 13.683L4.147 9.851a1.76 1.76 0 00-3.351-.013L0 13.683m5.436 0H0"/></svg>`
   },
   {
-    name: 'Master Data',
+    name: 'Data Master',
     path: '/master',
-    icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>`,
-    comingSoon: false
+    icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>`
   },
   {
     name: 'Pengguna',
     path: '/pengguna',
-    icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>`,
-    comingSoon: false
+    icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>`
   },
   {
-    name: 'RBAC',
+    name: 'Hak Akses',
     path: '/rbac',
-    icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`,
-    comingSoon: false
+    icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`
   }
 ])
 </script>

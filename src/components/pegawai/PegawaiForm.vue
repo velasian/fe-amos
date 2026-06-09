@@ -25,40 +25,48 @@
             <h3 class="font-bold text-slate-800">1. Akun & Identitas</h3>
           </div>
           
-          <div class="space-y-4">
-            <div class="space-y-1.5">
-              <label class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">Nama Lengkap <span class="text-rose-500">*</span></label>
-              <input v-model="form.name" type="text" placeholder="Ketik nama lengkap..." class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all font-medium text-slate-700 uppercase">
-            </div>
+            <div class="space-y-4">
+            <AmosInput
+              label="Nama Lengkap"
+              v-model="form.name"
+              placeholder="Ketik nama lengkap..."
+              required
+              class="uppercase"
+            />
 
-            <div class="space-y-1.5">
-              <label class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">Nomor Induk (NRP) <span class="text-rose-500">*</span></label>
-              <input v-model="form.nrp" type="text" placeholder="AM123456" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all font-medium text-slate-700 uppercase">
-            </div>
+            <AmosInput
+              label="Nomor Induk (NRP)"
+              v-model="form.nrp"
+              placeholder="AM123456"
+              required
+              class="uppercase"
+            />
 
-            <div class="space-y-1.5">
-              <label class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">Email <span class="text-rose-500">*</span></label>
-              <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                  <PhEnvelopeSimple :size="16" />
-                </div>
-                <input v-model="form.email" type="email" placeholder="email@domain.com" class="w-full pl-9 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all font-medium text-slate-700">
-              </div>
-            </div>
+            <AmosInput
+              label="Email"
+              type="email"
+              v-model="form.email"
+              placeholder="email@domain.com"
+              required
+            >
+              <template #icon><PhEnvelopeSimple :size="16" /></template>
+            </AmosInput>
 
-            <div class="space-y-1.5">
-              <label class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">Password <span class="text-rose-500">*</span></label>
-              <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                  <PhLockKey :size="16" />
-                </div>
-                <input v-model="form.password" :type="showPassword ? 'text' : 'password'" placeholder="••••••••" class="w-full pl-9 pr-10 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all font-medium text-slate-700">
-                <button @click="showPassword = !showPassword" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+            <AmosInput
+              label="Password"
+              :type="showPassword ? 'text' : 'password'"
+              v-model="form.password"
+              placeholder="••••••••"
+              required
+            >
+              <template #icon><PhLockKey :size="16" /></template>
+              <template #action>
+                <button @click="showPassword = !showPassword" class="focus:outline-none">
                   <PhEye v-if="!showPassword" :size="18" />
                   <PhEyeSlash v-else :size="18" />
                 </button>
-              </div>
-            </div>
+              </template>
+            </AmosInput>
 
             <div class="space-y-1.5">
               <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Jenis Kelamin <span class="text-rose-500">*</span></label>
@@ -98,12 +106,12 @@
               />
             </div>
 
-            <div class="space-y-1.5">
-              <label class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
-                Departemen <span class="text-[10px] bg-slate-200 text-slate-500 px-2 py-0.5 rounded-full normal-case tracking-normal">Otomatis</span>
-              </label>
-              <input type="text" :value="form.departmentName" disabled placeholder="Terisi dari jabatan" class="w-full px-4 py-2.5 bg-slate-100/50 border border-slate-200 rounded-xl text-sm font-medium text-slate-500 cursor-not-allowed">
-            </div>
+            <AmosInput
+              label="Departemen"
+              :modelValue="form.departmentName"
+              placeholder="Terisi dari jabatan"
+              disabled
+            />
 
             <div class="space-y-1.5 relative">
               <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Lokasi Job Site <span class="text-rose-500">*</span></label>
@@ -139,20 +147,25 @@
               />
             </div>
 
-            <div class="space-y-1.5">
-              <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">No. Dokumen / SK</label>
-              <input v-model="form.contractNo" type="text" placeholder="Masukkan nomor surat..." class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all font-medium text-slate-700 uppercase">
-            </div>
+            <AmosInput
+              label="No. Dokumen / SK"
+              v-model="form.contractNo"
+              placeholder="Masukkan nomor surat..."
+              class="uppercase"
+            />
 
             <div class="grid grid-cols-2 gap-4">
-              <div class="space-y-1.5">
-                <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Tgl Mulai <span class="text-rose-500">*</span></label>
-                <input v-model="form.contractStart" type="date" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all font-medium text-slate-700">
-              </div>
-              <div class="space-y-1.5">
-                <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Tgl Selesai</label>
-                <input v-model="form.contractEnd" type="date" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all font-medium text-slate-700">
-              </div>
+              <AmosInput
+                label="Tgl Mulai"
+                type="date"
+                v-model="form.contractStart"
+                required
+              />
+              <AmosInput
+                label="Tgl Selesai"
+                type="date"
+                v-model="form.contractEnd"
+              />
             </div>
 
             <!-- Validation Info -->
@@ -172,14 +185,18 @@
 
     <!-- Bottom Footer Actions -->
     <div class="px-6 md:px-8 py-5 bg-white border-t border-slate-100 flex items-center justify-between shrink-0">
-      <button @click="closeForm" class="px-6 py-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl font-bold transition-all">
+      <AmosButton variant="ghost" @click="closeForm">
         Batal
-      </button>
+      </AmosButton>
 
-      <button @click="submit" :disabled="!isValid" :class="isValid ? 'bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 hover:-translate-y-0.5 shadow-sm hover:shadow-md hover:shadow-teal-500/30' : 'bg-slate-200 text-slate-400 cursor-not-allowed'" class="flex items-center gap-2 px-8 py-2.5 text-white rounded-xl font-bold transition-all">
-        <PhCheck :size="18" weight="bold" />
+      <AmosButton 
+        variant="primary" 
+        @click="submit" 
+        :disabled="!isValid" 
+      >
+        <template #prefix><PhCheck :size="18" weight="bold" /></template>
         Simpan Pegawai Baru
-      </button>
+      </AmosButton>
     </div>
 
   </div>
@@ -194,9 +211,14 @@ import {
   PhGenderMale, PhGenderFemale
 } from '@phosphor-icons/vue'
 import BaseSelect from '../common/BaseSelect.vue'
+import AmosInput from '../ui/AmosInput.vue'
+import AmosButton from '../ui/AmosButton.vue'
+import { usePegawaiStore } from '../../stores/pegawai'
+import { onMounted } from 'vue'
 
 const emit = defineEmits(['close', 'submit'])
 const showPassword = ref(false)
+const pegawaiStore = usePegawaiStore()
 
 const form = reactive({
   name: '',
@@ -219,24 +241,10 @@ const isValid = computed(() => {
          form.positionId && form.jobSiteId && form.contractTypeId && form.contractStart
 })
 
-// Mock Data Masters (Nanti diganti API)
-const positions = ref([
-  { id: 1, name: 'DRIVER', departmentName: 'OPERATION' },
-  { id: 2, name: 'OPERATOR EXCAVATOR', departmentName: 'OPERATION' },
-  { id: 3, name: 'HR ADMIN', departmentName: 'HUMAN CAPITAL' },
-])
-
-const jobSites = ref([
-  { id: 1, name: 'BRE' },
-  { id: 2, name: 'AGMR BLOK 2' },
-  { id: 3, name: 'HO JAKARTA' },
-])
-
-const contractTypes = ref([
-  { id: 1, name: 'Kontrak I' },
-  { id: 2, name: 'Kontrak II' },
-  { id: 3, name: 'PKWTT (Tetap)' },
-])
+// Master Data from store
+const positions = computed(() => pegawaiStore.positions)
+const jobSites = computed(() => pegawaiStore.jobSites)
+const contractTypes = computed(() => pegawaiStore.contractTypes)
 
 // Mapped options for BaseSelect
 const positionOptions = computed(() => positions.value.map(p => ({ value: p.id, label: p.name })))
@@ -245,10 +253,16 @@ const contractTypeOptions = computed(() => contractTypes.value.map(c => ({ value
 
 const autoFillDepartment = () => {
   const pos = positions.value.find(p => p.id === form.positionId)
-  if (pos) {
-    form.departmentName = pos.departmentName
+  if (pos && pos.department) {
+    form.departmentName = pos.department.name
+  } else {
+    form.departmentName = ''
   }
 }
+
+onMounted(async () => {
+  await pegawaiStore.fetchMasterData()
+})
 
 const submit = () => {
   if (!isValid.value) {

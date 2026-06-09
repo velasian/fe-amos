@@ -87,19 +87,19 @@
                 <div>
                   <label class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5 block flex items-center gap-1.5"><PhWarningCircle weight="bold"/> Status Kontrak</label>
                   <div class="grid grid-cols-2 gap-2">
-                    <button class="px-3 py-2 text-xs font-semibold rounded-xl border border-teal-100 bg-teal-50 text-teal-700 hover:bg-teal-100 transition-colors text-left flex justify-between">Aman <span>{{ stats.aman }}</span></button>
-                    <button class="px-3 py-2 text-xs font-semibold rounded-xl border border-amber-100 bg-amber-50 text-amber-700 hover:bg-amber-100 transition-colors text-left flex justify-between">Akan Habis <span>{{ stats.akanHabis }}</span></button>
-                    <button class="px-3 py-2 text-xs font-semibold rounded-xl border border-rose-100 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors text-left flex justify-between col-span-2">Sudah Habis <span>{{ stats.habis }}</span></button>
+                    <button @click="currentFilterStatus = 'Aman'" :class="currentFilterStatus === 'Aman' ? 'ring-2 ring-teal-500 bg-teal-100' : 'bg-teal-50'" class="px-3 py-2 text-xs font-semibold rounded-xl border border-teal-100 text-teal-700 hover:bg-teal-100 transition-colors text-left flex justify-between">Aman <span>{{ stats.aman }}</span></button>
+                    <button @click="currentFilterStatus = 'Akan Habis'" :class="currentFilterStatus === 'Akan Habis' ? 'ring-2 ring-amber-500 bg-amber-100' : 'bg-amber-50'" class="px-3 py-2 text-xs font-semibold rounded-xl border border-amber-100 text-amber-700 hover:bg-amber-100 transition-colors text-left flex justify-between">Akan Habis <span>{{ stats.akanHabis }}</span></button>
+                    <button @click="currentFilterStatus = 'Habis'" :class="currentFilterStatus === 'Habis' ? 'ring-2 ring-rose-500 bg-rose-100' : 'bg-rose-50'" class="px-3 py-2 text-xs font-semibold rounded-xl border border-rose-100 text-rose-700 hover:bg-rose-100 transition-colors text-left flex justify-between col-span-2">Sudah Habis <span>{{ stats.habis }}</span></button>
                   </div>
                 </div>
                 <div>
                   <label class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5 block flex items-center gap-1.5"><PhFileDashed weight="bold"/> Kelengkapan</label>
                   <div class="flex flex-col gap-2">
-                    <button class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors text-left flex justify-between items-center">
+                    <button @click="currentFilterCompletion = 'Lengkap'" :class="currentFilterCompletion === 'Lengkap' ? 'ring-2 ring-teal-500 bg-slate-50' : 'bg-white'" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors text-left flex justify-between items-center">
                       <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-emerald-500"></div> Lengkap (≥80%)</div>
                       <span class="text-slate-400">{{ stats.lengkap }}</span>
                     </button>
-                    <button class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors text-left flex justify-between items-center">
+                    <button @click="currentFilterCompletion = 'Belum Lengkap'" :class="currentFilterCompletion === 'Belum Lengkap' ? 'ring-2 ring-rose-500 bg-slate-50' : 'bg-white'" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors text-left flex justify-between items-center">
                       <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-rose-500"></div> Belum Lengkap</div>
                       <span class="text-slate-400">{{ stats.belumLengkap }}</span>
                     </button>
@@ -130,18 +130,29 @@
 
             <!-- Sort Dropdown (Fresh) -->
             <div v-if="showSort" @click.stop class="absolute right-0 top-full mt-3 w-56 bg-white/95 backdrop-blur-md rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-100 p-2 z-40 origin-top-right animate-fade-in flex flex-col gap-1">
-              <button @click="applySort('Nama (A-Z)')" class="w-full text-left px-4 py-2.5 text-sm rounded-xl hover:bg-teal-50 text-teal-700 font-semibold flex items-center justify-between bg-teal-50/50">
-                Nama (A-Z)
-                <PhCheck :size="16" weight="bold" />
+              <button @click="applySort('Nama (A-Z)')" :class="currentSort === 'Nama (A-Z)' ? 'bg-teal-50/50 text-teal-700' : 'text-slate-600 hover:bg-slate-50'" class="w-full text-left px-4 py-2.5 text-sm rounded-xl font-semibold flex items-center justify-between transition-colors">
+                Nama (A-Z) <PhCheck v-if="currentSort === 'Nama (A-Z)'" :size="16" weight="bold" />
               </button>
-              <button @click="applySort('Nama (Z-A)')" class="w-full text-left px-4 py-2.5 text-sm rounded-xl hover:bg-slate-50 text-slate-600 font-medium transition-colors">Nama (Z-A)</button>
-              <button @click="applySort('NRP')" class="w-full text-left px-4 py-2.5 text-sm rounded-xl hover:bg-slate-50 text-slate-600 font-medium transition-colors">NRP</button>
+              <button @click="applySort('Nama (Z-A)')" :class="currentSort === 'Nama (Z-A)' ? 'bg-teal-50/50 text-teal-700' : 'text-slate-600 hover:bg-slate-50'" class="w-full text-left px-4 py-2.5 text-sm rounded-xl font-semibold flex items-center justify-between transition-colors">
+                Nama (Z-A) <PhCheck v-if="currentSort === 'Nama (Z-A)'" :size="16" weight="bold" />
+              </button>
+              <button @click="applySort('NRP')" :class="currentSort === 'NRP' ? 'bg-teal-50/50 text-teal-700' : 'text-slate-600 hover:bg-slate-50'" class="w-full text-left px-4 py-2.5 text-sm rounded-xl font-semibold flex items-center justify-between transition-colors">
+                NRP <PhCheck v-if="currentSort === 'NRP'" :size="16" weight="bold" />
+              </button>
               <div class="h-px bg-slate-100 my-1"></div>
-              <button @click="applySort('Kontrak Terdekat')" class="w-full text-left px-4 py-2.5 text-sm rounded-xl hover:bg-slate-50 text-slate-600 font-medium transition-colors">Kontrak Terdekat</button>
-              <button @click="applySort('Kontrak Terjauh')" class="w-full text-left px-4 py-2.5 text-sm rounded-xl hover:bg-slate-50 text-slate-600 font-medium transition-colors">Kontrak Terjauh</button>
+              <button @click="applySort('Kontrak Terdekat')" :class="currentSort === 'Kontrak Terdekat' ? 'bg-teal-50/50 text-teal-700' : 'text-slate-600 hover:bg-slate-50'" class="w-full text-left px-4 py-2.5 text-sm rounded-xl font-semibold flex items-center justify-between transition-colors">
+                Kontrak Terdekat <PhCheck v-if="currentSort === 'Kontrak Terdekat'" :size="16" weight="bold" />
+              </button>
+              <button @click="applySort('Kontrak Terjauh')" :class="currentSort === 'Kontrak Terjauh' ? 'bg-teal-50/50 text-teal-700' : 'text-slate-600 hover:bg-slate-50'" class="w-full text-left px-4 py-2.5 text-sm rounded-xl font-semibold flex items-center justify-between transition-colors">
+                Kontrak Terjauh <PhCheck v-if="currentSort === 'Kontrak Terjauh'" :size="16" weight="bold" />
+              </button>
               <div class="h-px bg-slate-100 my-1"></div>
-              <button @click="applySort('Biodata Tertinggi')" class="w-full text-left px-4 py-2.5 text-sm rounded-xl hover:bg-slate-50 text-slate-600 font-medium transition-colors">Biodata Tertinggi</button>
-              <button @click="applySort('Biodata Terendah')" class="w-full text-left px-4 py-2.5 text-sm rounded-xl hover:bg-slate-50 text-slate-600 font-medium transition-colors">Biodata Terendah</button>
+              <button @click="applySort('Biodata Tertinggi')" :class="currentSort === 'Biodata Tertinggi' ? 'bg-teal-50/50 text-teal-700' : 'text-slate-600 hover:bg-slate-50'" class="w-full text-left px-4 py-2.5 text-sm rounded-xl font-semibold flex items-center justify-between transition-colors">
+                Biodata Tertinggi <PhCheck v-if="currentSort === 'Biodata Tertinggi'" :size="16" weight="bold" />
+              </button>
+              <button @click="applySort('Biodata Terendah')" :class="currentSort === 'Biodata Terendah' ? 'bg-teal-50/50 text-teal-700' : 'text-slate-600 hover:bg-slate-50'" class="w-full text-left px-4 py-2.5 text-sm rounded-xl font-semibold flex items-center justify-between transition-colors">
+                Biodata Terendah <PhCheck v-if="currentSort === 'Biodata Terendah'" :size="16" weight="bold" />
+              </button>
             </div>
           </div>
 
@@ -181,10 +192,19 @@
         <table class="w-full text-left text-sm whitespace-nowrap">
           <thead class="bg-slate-50/80 text-slate-500 font-semibold text-xs uppercase tracking-wider border-b border-slate-100">
             <tr>
-              <th class="px-5 py-4 w-10 text-center">
+              <th class="px-5 py-4 w-12 text-center">
                 <input type="checkbox" :checked="isAllSelected" @change="toggleSelectAll" class="w-4 h-4 text-teal-600 bg-white border-slate-300 rounded focus:ring-teal-500 cursor-pointer">
               </th>
-              <th class="px-5 py-4">Pegawai</th>
+              <th class="px-5 py-4 transition-all duration-300">
+                <div v-if="selectedIds.length > 0" class="flex items-center gap-3 animate-fade-in-up">
+                  <span class="text-rose-600 font-bold text-xs">{{ selectedIds.length }} Terpilih</span>
+                  <button @click="confirmBulkDelete" class="flex items-center gap-1.5 px-3 py-1.5 bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white rounded-lg transition-all shadow-sm font-semibold text-xs border border-rose-200 hover:border-rose-600">
+                    <PhTrash :size="14" weight="bold" />
+                    Hapus Semua
+                  </button>
+                </div>
+                <span v-else class="animate-fade-in">Pegawai</span>
+              </th>
               <th class="px-5 py-4">Posisi & Lokasi</th>
               <th class="px-5 py-4">Kontak</th>
               <th class="px-5 py-4">Kontrak</th>
@@ -201,18 +221,18 @@
                 </div>
               </td>
             </tr>
-            <tr v-else-if="employees.length === 0">
+            <tr v-else-if="paginatedEmployees.length === 0">
               <td colspan="7" class="px-6 py-16 text-center text-slate-500">
                 <div class="flex flex-col items-center justify-center gap-3">
                   <div class="p-5 bg-slate-50 rounded-full">
                     <PhUsers :size="40" class="text-slate-300" weight="duotone" />
                   </div>
                   <h3 class="text-base font-semibold text-slate-700">Tidak ada data pegawai</h3>
-                  <p class="text-sm">Gunakan fitur Tambah atau Import Excel untuk memasukkan data.</p>
+                  <p class="text-sm">Silakan ubah filter atau gunakan fitur Tambah.</p>
                 </div>
               </td>
             </tr>
-            <tr v-else v-for="(emp, index) in employees" :key="emp.id" class="hover:bg-teal-50/30 transition-colors group">
+            <tr v-else v-for="(emp, index) in paginatedEmployees" :key="emp.id" class="hover:bg-teal-50/30 transition-colors group">
               <td class="px-5 py-4 text-center">
                 <input type="checkbox" v-model="selectedIds" :value="emp.id" class="w-4 h-4 text-teal-600 bg-white border-slate-300 rounded focus:ring-teal-500 cursor-pointer opacity-50 group-hover:opacity-100 transition-opacity">
               </td>
@@ -242,10 +262,10 @@
               <!-- Posisi & Lokasi -->
               <td class="px-5 py-4">
                 <div class="flex flex-col">
-                  <span class="font-semibold text-slate-700">{{ emp.position || '-' }}</span>
+                  <span class="font-semibold text-slate-700">{{ emp.position?.name || emp.position || '-' }}</span>
                   <div class="flex items-center gap-1.5 mt-1 text-xs font-medium text-teal-600 bg-teal-50 w-max px-2 py-0.5 rounded-md border border-teal-100/50">
                     <PhMapPin :size="12" weight="fill" />
-                    {{ emp.jobSite || '-' }}
+                    {{ emp.job_site?.name || emp.jobSite || '-' }}
                   </div>
                 </div>
               </td>
@@ -255,11 +275,11 @@
                 <div class="flex flex-col gap-1">
                   <div class="flex items-center gap-1.5">
                     <PhPhone :size="14" class="text-slate-400" />
-                    <span class="text-sm">{{ emp.phone || '-' }}</span>
+                    <span class="text-sm">{{ emp.detail?.phone_number || emp.phone || '-' }}</span>
                   </div>
                   <div class="flex items-center gap-1.5">
                     <PhEnvelopeSimple :size="14" class="text-slate-400" />
-                    <span class="text-xs text-slate-500 truncate max-w-[150px]">{{ emp.email || '-' }}</span>
+                    <span class="text-xs text-slate-500 truncate max-w-[150px]">{{ emp.user?.email || emp.detail?.personal_email || emp.email || '-' }}</span>
                   </div>
                 </div>
               </td>
@@ -267,16 +287,19 @@
               <!-- Kontrak -->
               <td class="px-5 py-4">
                 <div class="flex flex-col items-start gap-1.5">
-                  <span class="text-sm font-semibold text-slate-700">{{ emp.contractType || '-' }}</span>
-                  <div v-if="emp.contractEndDate" class="flex items-center gap-1.5 text-xs">
+                  <span class="text-sm font-semibold text-slate-700">
+                    {{ emp.contract_history && emp.contract_history.length > 0 ? emp.contract_history[0].contract_type?.name : (emp.contractType || '-') }}
+                  </span>
+                  <div v-if="emp.contract_history && emp.contract_history.length > 0 && emp.contract_history[0].end_date" class="flex items-center gap-1.5 text-xs">
                     <span 
                       class="px-2 py-0.5 rounded-md font-medium"
-                      :class="getContractStatusClass(emp.contractEndDate)"
+                      :class="getContractStatusClass(emp.contract_history[0].end_date)"
                     >
-                      {{ getContractStatusText(emp.contractEndDate) }}
+                      {{ getContractStatusText(emp.contract_history[0].end_date) }}
                     </span>
-                    <span class="text-slate-500">s.d. {{ formatDate(emp.contractEndDate) }}</span>
+                    <span class="text-slate-500">s.d. {{ formatDate(emp.contract_history[0].end_date) }}</span>
                   </div>
+                  <span v-else-if="emp.contract_history && emp.contract_history.length > 0" class="text-xs text-slate-400 italic">PKWTT (Permanen)</span>
                   <span v-else class="text-xs text-slate-400 italic">Belum ada kontrak</span>
                 </div>
               </td>
@@ -291,16 +314,16 @@
                       <!-- Progress Circle -->
                       <circle 
                         cx="18" cy="18" r="16" fill="none" 
-                        :class="getCompletionColor(emp.biodataCompletion).stroke" 
+                        :class="getCompletionColor(emp.biodataCompletion || 0).stroke" 
                         stroke-width="3" 
                         stroke-dasharray="100" 
-                        :stroke-dashoffset="100 - emp.biodataCompletion"
+                        :stroke-dashoffset="100 - (emp.biodataCompletion || 0)"
                         stroke-linecap="round"
                       ></circle>
                     </svg>
                     <div class="absolute inset-0 flex items-center justify-center">
-                      <span class="text-xs font-bold" :class="getCompletionColor(emp.biodataCompletion).text">
-                        {{ emp.biodataCompletion }}%
+                      <span class="text-xs font-bold" :class="getCompletionColor(emp.biodataCompletion || 0).text">
+                        {{ emp.biodataCompletion || 0 }}%
                       </span>
                     </div>
                   </div>
@@ -391,6 +414,7 @@
       v-else-if="viewMode === 'detail'" 
       :employee="selectedEmployee"
       @close="viewMode = 'list'" 
+      @save="handleUpdatePegawai"
     />
 
     <!-- Import Excel Modal -->
@@ -401,22 +425,28 @@
     />
 
     <!-- Delete Confirmation Modal -->
-    <div v-if="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" @click="showDeleteModal = false"></div>
-      <div class="relative bg-white rounded-3xl shadow-2xl p-6 md:p-8 w-full max-w-sm text-center animate-fade-in-up">
+    <AmosModal 
+      v-model="showDeleteModal" 
+      title="Konfirmasi Hapus" 
+      maxWidth="sm"
+    >
+      <div class="text-center">
         <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-4">
           <PhWarningCircle :size="32" weight="fill" />
         </div>
         <h3 class="text-xl font-bold text-slate-800 mb-2">Hapus Data Pegawai?</h3>
         <p class="text-sm text-slate-500 mb-6 leading-relaxed">
-          Tindakan ini tidak dapat dibatalkan. Apakah Anda yakin ingin menghapus data pegawai <strong class="text-slate-700">{{ employeeToDelete?.name }}</strong>?
+          Tindakan ini permanen. Apakah Anda yakin ingin menghapus <strong class="text-slate-700" v-if="!isBulkDelete">{{ employeeToDelete?.name }}</strong><strong class="text-slate-700" v-else>{{ selectedIds.length }} data terpilih</strong>?<br><br>
+          <span class="text-rose-500 text-xs font-semibold bg-rose-50 p-2 rounded-lg block border border-rose-100">
+            ⚠️ Perhatian: Seluruh riwayat kontrak dan <b>akun sistem (User Login)</b> milik data ini juga akan ikut dihapus.
+          </span>
         </p>
-        <div class="flex gap-3">
-          <button @click="showDeleteModal = false" class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors text-sm">Batal</button>
-          <button @click="executeDelete" class="flex-1 py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl transition-colors text-sm shadow-sm hover:shadow-md">Ya, Hapus</button>
-        </div>
       </div>
-    </div>
+      <template #footer>
+        <AmosButton variant="secondary" class="flex-1" @click="showDeleteModal = false">Batal</AmosButton>
+        <AmosButton variant="danger" class="flex-1" @click="isBulkDelete ? executeBulkDelete() : executeDelete()">Ya, Hapus</AmosButton>
+      </template>
+    </AmosModal>
   </div>
 </template>
 
@@ -427,6 +457,8 @@ import PegawaiForm from '../../components/pegawai/PegawaiForm.vue'
 import PegawaiDetail from '../../components/pegawai/PegawaiDetail.vue'
 import PegawaiImportModal from '../../components/pegawai/PegawaiImportModal.vue'
 import BaseSelect from '../../components/common/BaseSelect.vue'
+import AmosModal from '../../components/ui/AmosModal.vue'
+import AmosButton from '../../components/ui/AmosButton.vue'
 import { 
   PhMagnifyingGlass, 
   PhFileXls,
@@ -451,32 +483,40 @@ import {
   PhUploadSimple
 } from '@phosphor-icons/vue'
 
+import { usePegawaiStore } from '../../stores/pegawai'
+import { useToastStore } from '../../stores/toast'
+
 const router = useRouter()
+const pegawaiStore = usePegawaiStore()
+const toast = useToastStore()
 
 // State
-const employees = ref([])
-const loading = ref(true)
+const allEmployees = computed(() => pegawaiStore.employees)
+const loading = computed(() => pegawaiStore.loading)
 const searchQuery = ref('')
 const currentPage = ref(1)
-const totalPages = ref(1)
-const totalData = ref(0)
 const limit = ref(10)
 const limitOptions = [
   { value: 10, label: '10 / halaman' },
   { value: 25, label: '25 / halaman' },
-  { value: 50, label: '50 / halaman' }
+  { value: 50, label: '50 / halaman' },
+  { value: 100, label: '100 / halaman' }
 ]
+
+const currentSort = ref('Nama (A-Z)')
+const currentFilterStatus = ref('')
+const currentFilterCompletion = ref('')
 
 const selectedIds = ref([])
 const isAllSelected = computed(() => {
-  return employees.value.length > 0 && selectedIds.value.length === employees.value.length
+  return paginatedEmployees.value.length > 0 && selectedIds.value.length === paginatedEmployees.value.length
 })
 
 const toggleSelectAll = () => {
   if (isAllSelected.value) {
     selectedIds.value = []
   } else {
-    selectedIds.value = employees.value.map(e => e.id)
+    selectedIds.value = paginatedEmployees.value.map(e => e.id)
   }
 }
 
@@ -491,14 +531,28 @@ const jobSiteOptions = [
   { value: 'AGMR BLOK 2', label: 'AGMR BLOK 2' }
 ]
 
-// Stats Data (Realtime calculation placeholder)
-const stats = ref({
-  total: 0,
-  aman: 0,
-  akanHabis: 0,
-  habis: 0,
-  lengkap: 0,
-  belumLengkap: 0
+// Stats Data
+const stats = computed(() => {
+  let aman = 0, akanHabis = 0, habis = 0, lengkap = 0, belumLengkap = 0
+  allEmployees.value.forEach(emp => {
+    let status = '-'
+    if (emp.contract_history && emp.contract_history.length > 0 && emp.contract_history[0].end_date) {
+      status = getContractStatusText(emp.contract_history[0].end_date)
+    } else if (emp.contract_history && emp.contract_history.length > 0) {
+      status = 'Aktif'
+    }
+    if (status === 'Aman' || status === 'Aktif') aman++
+    else if (status === 'Akan Habis') akanHabis++
+    else if (status === 'Habis') habis++
+    
+    if (emp.biodataCompletion >= 80) lengkap++
+    else belumLengkap++
+  })
+  
+  return {
+    total: allEmployees.value.length,
+    aman, akanHabis, habis, lengkap, belumLengkap
+  }
 })
 
 let searchTimeout = null
@@ -509,27 +563,61 @@ const showSort = ref(false)
 const showExcelMenu = ref(false)
 const showImportModal = ref(false)
 const showDeleteModal = ref(false)
+const isBulkDelete = ref(false)
 const selectedEmployee = ref(null)
 const employeeToDelete = ref(null)
 
-const viewDetail = (emp) => {
-  selectedEmployee.value = emp
-  viewMode.value = 'detail'
+const viewDetail = async (emp) => {
+  try {
+    const fullDetail = await pegawaiStore.fetchEmployeeDetail(emp.id)
+    selectedEmployee.value = fullDetail
+    viewMode.value = 'detail'
+  } catch (error) {
+    toast.error('Gagal memuat detail pegawai: ' + error.message)
+  }
 }
 
 const confirmDelete = (emp) => {
+  isBulkDelete.value = false
   employeeToDelete.value = emp
   showDeleteModal.value = true
 }
 
-const executeDelete = () => {
-  // Simulasi hapus data
-  const idx = employees.value.findIndex(e => e.id === employeeToDelete.value.id)
-  if (idx !== -1) employees.value.splice(idx, 1)
+const confirmBulkDelete = () => {
+  if (selectedIds.value.length === 0) return
+  isBulkDelete.value = true
+  showDeleteModal.value = true
+}
+
+const executeDelete = async () => {
+  if (!employeeToDelete.value) return
   
-  showDeleteModal.value = false
-  employeeToDelete.value = null
-  alert('Data pegawai berhasil dihapus!')
+  try {
+    await pegawaiStore.deleteEmployee(employeeToDelete.value.id)
+    toast.success('Data pegawai berhasil dihapus!')
+    fetchEmployees()
+    selectedIds.value = selectedIds.value.filter(id => id !== employeeToDelete.value.id)
+  } catch (err) {
+    toast.error('Gagal menghapus data: ' + err.message)
+  } finally {
+    showDeleteModal.value = false
+    employeeToDelete.value = null
+  }
+}
+
+const executeBulkDelete = async () => {
+  try {
+    const promises = selectedIds.value.map(id => pegawaiStore.deleteEmployee(id))
+    await Promise.all(promises)
+    toast.success(`${selectedIds.value.length} data pegawai berhasil dihapus!`)
+    selectedIds.value = []
+    fetchEmployees()
+  } catch (err) {
+    toast.error('Gagal menghapus beberapa data: ' + err.message)
+  } finally {
+    showDeleteModal.value = false
+    isBulkDelete.value = false
+  }
 }
 
 const toggleFilter = () => {
@@ -543,19 +631,20 @@ const toggleFilter = () => {
 const applyFilter = () => {
   showFilter.value = false
   currentPage.value = 1
-  fetchEmployees()
 }
 
 const resetFilter = () => {
   showFilter.value = false
+  selectedJobSite.value = ''
+  currentFilterStatus.value = ''
+  currentFilterCompletion.value = ''
   currentPage.value = 1
-  fetchEmployees()
 }
 
 const applySort = (sortOption) => {
+  currentSort.value = sortOption
   showSort.value = false
-  console.log('Sorting by:', sortOption)
-  fetchEmployees()
+  currentPage.value = 1
 }
 
 const toggleSort = () => {
@@ -573,57 +662,88 @@ const closeDropdowns = () => {
   showExcelMenu.value = false
 }
 
-// Click outside to close dropdowns (simple implementation via global listener could be added)
-
-// Fetch Data (Mockup Premium)
-const fetchEmployees = async () => {
-  loading.value = true
+// Local Computed Filtering & Sorting
+const filteredAndSortedEmployees = computed(() => {
+  let result = [...allEmployees.value]
   
-  try {
-    // Simulasi delay jaringan
-    await new Promise(resolve => setTimeout(resolve, 600))
-    
-    // Mock Data modern
-    const mockData = [
-      { id: 1, nrp: 'AM122076', name: 'ABDUL HADI', gender: 'M', status: 'AKTIF', position: 'DRIVER', jobSite: 'BRE', phone: '081234567890', email: 'abdul.hadi@amos.com', contractType: 'Kontrak VIII', contractEndDate: '2024-06-09', biodataCompletion: 13 },
-      { id: 2, nrp: 'AM122090', name: 'ABDUL KHAIR', gender: 'M', status: 'AKTIF', position: 'DRIVER', jobSite: 'AGMR BLOK 2', phone: '-', email: '-', contractType: 'Kontrak VIII', contractEndDate: '2024-07-04', biodataCompletion: 9 },
-      { id: 3, nrp: 'AM125044', name: 'ABDUL MAJID', gender: 'M', status: 'AKTIF', position: 'DRIVER', jobSite: 'BRE', phone: '08111222333', email: 'abdul.majid@amos.com', contractType: 'Kontrak I', contractEndDate: '2024-04-01', biodataCompletion: 13 },
-      { id: 4, nrp: 'AM124021', name: 'ABDUL RAHIM', gender: 'M', status: 'RESIGN', position: 'DRIVER', jobSite: 'BRE', phone: '085544332211', email: 'abdul.rahim@amos.com', contractType: 'Kontrak VII', contractEndDate: '2026-02-26', biodataCompletion: 13 },
-      { id: 5, nrp: 'AM325014', name: 'ABDUL RAHMAN', gender: 'M', status: 'AKTIF', position: 'OPERATOR', jobSite: 'BRE', phone: '089988776655', email: 'rahman.a@amos.com', contractType: null, contractEndDate: null, biodataCompletion: 22 },
-      { id: 6, nrp: 'AM210088', name: 'SITI NURHALIZA', gender: 'F', status: 'AKTIF', position: 'HR ADMIN', jobSite: 'HO JAKARTA', phone: '081299887766', email: 'siti.nur@amos.com', contractType: 'PKWTT (Tetap)', contractEndDate: '2099-12-31', biodataCompletion: 85 },
-      { id: 7, nrp: 'AM190045', name: 'BAMBANG PAMUNGKAS', gender: 'M', status: 'AKTIF', position: 'SUPERVISOR', jobSite: 'AGMR BLOK 2', phone: '081122334455', email: 'bambang.p@amos.com', contractType: 'Kontrak III', contractEndDate: '2024-11-15', biodataCompletion: 100 },
-    ]
-    
-    let filtered = mockData
-    if (searchQuery.value) {
-      const s = searchQuery.value.toLowerCase()
-      filtered = mockData.filter(e => e.name.toLowerCase().includes(s) || e.nrp.toLowerCase().includes(s) || (e.position && e.position.toLowerCase().includes(s)))
-    }
-    
-    employees.value = filtered
-    totalData.value = mockData.length
-    totalPages.value = Math.ceil(totalData.value / limit.value)
-    
-    // Calculate stats
-    stats.value.total = mockData.length
-    stats.value.habis = mockData.filter(e => getContractStatusText(e.contractEndDate) === 'Habis').length
-    stats.value.akanHabis = mockData.filter(e => getContractStatusText(e.contractEndDate) === 'Akan Habis').length
-    stats.value.aman = mockData.filter(e => getContractStatusText(e.contractEndDate) === 'Aktif').length
-    stats.value.lengkap = mockData.filter(e => e.biodataCompletion >= 80).length
-    stats.value.belumLengkap = mockData.filter(e => e.biodataCompletion < 80).length
-    
-  } catch (error) {
-    console.error('Failed to fetch employees:', error)
-  } finally {
-    loading.value = false
+  if (searchQuery.value) {
+    const q = searchQuery.value.toLowerCase()
+    result = result.filter(emp => emp.name.toLowerCase().includes(q) || emp.nrp.toLowerCase().includes(q))
   }
+  
+  if (selectedJobSite.value) {
+    result = result.filter(emp => {
+      const site = emp.job_site?.name || emp.jobSite || ''
+      return site.toLowerCase() === selectedJobSite.value.toLowerCase()
+    })
+  }
+  
+  if (currentFilterStatus.value) {
+    result = result.filter(emp => {
+      let status = 'Aman' // Default if permanent
+      if (emp.contract_history && emp.contract_history.length > 0 && emp.contract_history[0].end_date) {
+        status = getContractStatusText(emp.contract_history[0].end_date)
+        if (status === 'Aktif') status = 'Aman'
+      } else if (!emp.contract_history || emp.contract_history.length === 0) {
+        status = '-'
+      }
+      return status === currentFilterStatus.value
+    })
+  }
+  
+  if (currentFilterCompletion.value) {
+    result = result.filter(emp => {
+      if (currentFilterCompletion.value === 'Lengkap') return (emp.biodataCompletion || 0) >= 80
+      return (emp.biodataCompletion || 0) < 80
+    })
+  }
+  
+  result.sort((a, b) => {
+    switch (currentSort.value) {
+      case 'Nama (Z-A)': return b.name.localeCompare(a.name)
+      case 'NRP': return a.nrp.localeCompare(b.nrp)
+      case 'Biodata Tertinggi': return (b.biodataCompletion || 0) - (a.biodataCompletion || 0)
+      case 'Biodata Terendah': return (a.biodataCompletion || 0) - (b.biodataCompletion || 0)
+      case 'Kontrak Terdekat': {
+        const getEnd = x => (x.contract_history && x.contract_history[0]?.end_date) ? new Date(x.contract_history[0].end_date).getTime() : Infinity
+        return getEnd(a) - getEnd(b)
+      }
+      case 'Kontrak Terjauh': {
+        const getEnd = x => (x.contract_history && x.contract_history[0]?.end_date) ? new Date(x.contract_history[0].end_date).getTime() : -Infinity
+        return getEnd(b) - getEnd(a)
+      }
+      case 'Nama (A-Z)':
+      default:
+        return a.name.localeCompare(b.name)
+    }
+  })
+  
+  return result
+})
+
+const totalData = computed(() => filteredAndSortedEmployees.value.length)
+const totalPages = computed(() => Math.ceil(totalData.value / limit.value) || 1)
+
+const paginatedEmployees = computed(() => {
+  const start = (currentPage.value - 1) * limit.value
+  return filteredAndSortedEmployees.value.slice(start, start + limit.value)
+})
+
+// Fetch Data
+const fetchEmployees = async () => {
+  // Fetch ALL data once so local filtering works across all pages
+  await pegawaiStore.fetchEmployees({
+    page: 1,
+    limit: 10000, 
+    search: '' // get all for local search
+  })
 }
 
 // Formatters & Helpers
 const formatDate = (dateString) => {
   if (!dateString) return '-'
   const d = new Date(dateString)
-  if (d.getFullYear() > 2050) return 'Permanen' // Fallback for PKWTT
+  if (d.getFullYear() > 2050 || d.getFullYear() <= 1900) return 'Permanen' // Fallback for PKWTT / 0001-01-01 / Excel Epoch 1900
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des']
   return `${d.getDate().toString().padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`
 }
@@ -631,7 +751,7 @@ const formatDate = (dateString) => {
 const getContractStatusText = (dateString) => {
   if (!dateString) return '-'
   const d = new Date(dateString)
-  if (d.getFullYear() > 2050) return 'Aktif'
+  if (d.getFullYear() > 2050 || d.getFullYear() <= 1900) return 'Aktif' // PKWTT / null date / Excel Epoch 1900
   
   const today = new Date()
   const diffTime = d - today
@@ -658,33 +778,27 @@ const getCompletionColor = (percent) => {
 
 // Logic
 const handleSearch = () => {
-  clearTimeout(searchTimeout)
-  searchTimeout = setTimeout(() => {
-    currentPage.value = 1
-    fetchEmployees()
-  }, 400)
+  currentPage.value = 1
 }
 
 const changePage = (page) => {
   if (page >= 1 && page <= totalPages.value) {
     currentPage.value = page
-    fetchEmployees()
   }
 }
 
-const exportExcel = () => {
-  const blob = new Blob(['Mock Excel Data'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
-  const url = window.URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `Data_Pegawai_${new Date().getTime()}.xlsx`
-  a.click()
-  showExcelMenu.value = false
+const exportExcel = async () => {
+  try {
+    await pegawaiStore.downloadExcel()
+    showExcelMenu.value = false
+    toast.success('File Excel berhasil diunduh')
+  } catch (error) {
+    toast.error('Gagal mengunduh file Excel')
+  }
 }
 
 const handleImportSuccess = (file) => {
-  console.log('File imported:', file.name)
-  alert(`Berhasil mengimpor data dari ${file.name}`)
+  toast.success(`Berhasil mengimpor data dari ${file.name}`)
   showImportModal.value = false
   fetchEmployees()
 }
@@ -705,13 +819,29 @@ const displayedPages = computed(() => {
   return pages
 })
 
-const handleSavePegawai = (formData) => {
-  console.log('New Pegawai Data:', formData)
-  // TODO: Integrasi dengan API Create Employee
-  // Simulasi sukses:
-  alert('Berhasil menambah pegawai!')
-  viewMode.value = 'list'
-  fetchEmployees()
+const handleSavePegawai = async (formData) => {
+  try {
+    await pegawaiStore.createEmployee(formData)
+    toast.success('Berhasil menambah pegawai!')
+    viewMode.value = 'list'
+    fetchEmployees()
+  } catch (err) {
+    toast.error('Gagal menyimpan: ' + (pegawaiStore.error || err.message))
+  }
+}
+
+const handleUpdatePegawai = async (formData) => {
+  if (!selectedEmployee.value) return
+  try {
+    await pegawaiStore.updateEmployee(selectedEmployee.value.id, formData)
+    toast.success('Data pegawai berhasil diperbarui!')
+    // Update local selectedEmployee and refetch list
+    const updatedDetail = await pegawaiStore.fetchEmployeeDetail(selectedEmployee.value.id)
+    selectedEmployee.value = updatedDetail
+    fetchEmployees()
+  } catch (err) {
+    toast.error('Gagal memperbarui: ' + (pegawaiStore.error || err.message))
+  }
 }
 
 onMounted(() => {

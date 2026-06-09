@@ -23,19 +23,29 @@ const routes = [
         component: () => import('../views/pegawai/PegawaiListView.vue')
       },
       {
+        path: 'pegawai/import-draft',
+        name: 'Pegawai Import Draft',
+        component: () => import('../views/pegawai/PegawaiImportDraft.vue')
+      },
+      {
         path: 'kehadiran',
-        name: 'Kehadiran',
-        component: ComingSoonView
+        name: 'Rekapitulasi Kehadiran',
+        component: ComingSoonView // Placeholder until built
+      },
+      {
+        path: 'live-log',
+        name: 'Log Kehadiran',
+        component: () => import('../views/attendance/AttendanceLiveLog.vue')
       },
       {
         path: 'nfc',
-        name: 'NFC System',
-        component: ComingSoonView
+        name: 'Sistem NFC',
+        component: () => import('../views/nfc/NFCSystemView.vue')
       },
       {
         path: 'master',
-        name: 'Master',
-        component: ComingSoonView
+        name: 'Data Master',
+        component: () => import('../views/master/MasterDataView.vue')
       },
       {
         path: 'cuti',
@@ -64,7 +74,7 @@ const routes = [
       },
       {
         path: 'rbac',
-        name: 'RBAC',
+        name: 'Hak Akses',
         component: ComingSoonView
       }
     ]
