@@ -170,7 +170,7 @@
       </div>
       
       <template #footer>
-        <AmosButton variant="secondary" @click="showFormModal = false">Batal</AmosButton>
+        <AmosButton variant="outline" @click="showFormModal = false">Batal</AmosButton>
         <AmosButton @click="handleSave" :disabled="masterStore.loading">
           <template #icon>
             <PhFloppyDisk :size="18" weight="bold" />
@@ -196,7 +196,7 @@
         </p>
       </div>
       <template #footer>
-        <AmosButton variant="secondary" class="flex-1" @click="showDeleteModal = false">Batal</AmosButton>
+        <AmosButton variant="outline" class="flex-1" @click="showDeleteModal = false">Batal</AmosButton>
         <AmosButton variant="danger" class="flex-1" @click="executeDelete" :disabled="masterStore.loading">
           {{ masterStore.loading ? 'Menghapus...' : 'Ya, Hapus' }}
         </AmosButton>

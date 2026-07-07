@@ -20,13 +20,19 @@ export const useAuthStore = defineStore('auth', {
                 const response = await api.post('/auth/login', credentials)
                 const { user, access_token } = response.data 
 
+                // Mencegah pegawai masuk ke web admin
+                if (user.role === 'employee') {
+                    throw new Error('Akses Ditolak: Pegawai harap menggunakan Aplikasi Mobile AMOS untuk masuk.')
+                }
+
                 this.token = access_token || null
                 this.user = user
 
                 return { success: true }
             } catch (error) {
                 console.error('Login failed:', error)
-                this.error = error.response?.data?.error || 'Login gagal. Periksa kembali email/NRP dan kata sandi Anda.'
+                // Tangkap error kustom atau dari response backend
+                this.error = error.message || error.response?.data?.error || 'Login gagal. Periksa kembali email/NRP dan kata sandi Anda.'
                 throw error
             } finally {
                 this.loading = false

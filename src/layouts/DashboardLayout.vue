@@ -16,7 +16,7 @@
         <nav class="flex-1 flex flex-col gap-1 overflow-y-auto pr-2 custom-scrollbar min-h-0">
           <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-2 px-4">Menu</span>
           
-          <template v-for="item in menuItems" :key="item.name">
+          <template v-for="item in filteredMenuItems" :key="item.name">
             
             <!-- Jika Menu Memiliki Sub-menu (Dropdown) -->
             <div v-if="item.subItems" class="flex flex-col gap-1">
@@ -239,7 +239,7 @@ onMounted(() => {
   timer = setInterval(updateTime, 1000)
 
   // Buka otomatis menu dropdown jika salah satu submenu di dalamnya sedang aktif
-  menuItems.value.forEach(item => {
+  filteredMenuItems.value.forEach(item => {
     if (item.subItems && item.subItems.some(sub => isActive(sub.path))) {
       item.isExpanded = true
     }
@@ -266,7 +266,7 @@ const isActive = (path) => {
 
 const currentRouteName = computed(() => {
   // Mencari nama rute yang aktif, baik di menu utama maupun di dalam submenu
-  for (const item of menuItems.value) {
+  for (const item of filteredMenuItems.value) {
     if (item.path && isActive(item.path)) return item.name
     if (item.subItems) {
       const sub = item.subItems.find(s => isActive(s.path))
@@ -281,6 +281,18 @@ const userInitials = computed(() => {
   return name.charAt(0).toUpperCase()
 })
 
+const toggleMenu = (item) => {
+  if (item.subItems) {
+    item.isExpanded = !item.isExpanded
+  }
+}
+
+const isParentActive = (item) => {
+  if (item.path && isActive(item.path)) return true
+  if (item.subItems && item.subItems.some(sub => isActive(sub.path))) return true
+  return false
+}
+
 const menuItems = ref([
   {
     name: 'Ringkasan',
@@ -294,8 +306,7 @@ const menuItems = ref([
     subItems: [
       { name: 'Data Pegawai', path: '/pegawai' },
       { name: 'MCU', path: '/mcu' },
-      { name: 'Cuti', path: '/cuti' },
-      { name: 'Slip Gaji', path: '/slip-gaji' }
+      { name: 'Cuti', path: '/cuti' }
     ]
   },
   {
@@ -319,16 +330,21 @@ const menuItems = ref([
     icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>`
   },
   {
-    name: 'Pengguna',
+    name: 'Pengguna & Akses',
     path: '/pengguna',
-    icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>`
-  },
-  {
-    name: 'Hak Akses',
-    path: '/rbac',
-    icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`
+    icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>`,
+    requiresSuperadmin: true
   }
 ])
+
+const filteredMenuItems = computed(() => {
+  return menuItems.value.filter(item => {
+    if (item.requiresSuperadmin) {
+      return authStore.user?.role === 'superadmin'
+    }
+    return true
+  })
+})
 </script>
 
 <style scoped>

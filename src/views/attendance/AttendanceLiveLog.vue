@@ -38,37 +38,33 @@
             <p class="text-xs mt-1">Silakan tap kartu pada mesin NFC untuk memulai.</p>
           </div>
 
-          <!-- Live Feed List -->
-          <transition-group v-else name="list" tag="div" class="flex flex-col gap-3">
+          <!-- Live Feed List (Seamless/Table-like) -->
+          <transition-group v-else name="list" tag="div" class="flex flex-col divide-y divide-gray-100">
             <div 
               v-for="log in logs" 
               :key="log.id" 
               @click="selectedLog = log"
-              class="p-3 bg-white border rounded-xl shadow-sm hover:shadow-md hover:border-amos-primary/30 transition-all cursor-pointer flex gap-4 items-center"
-              :class="selectedLog?.id === log.id ? 'border-amos-primary bg-teal-50/20 shadow-md ring-1 ring-amos-primary/20' : 'border-gray-100'"
+              class="px-3 py-2.5 bg-white hover:bg-slate-50 transition-colors cursor-pointer flex gap-3 items-center"
+              :class="selectedLog?.id === log.id ? 'bg-teal-50/30' : ''"
             >
-              <div class="w-12 h-12 rounded-lg bg-gray-100 border border-gray-200 overflow-hidden shrink-0 relative">
-                <img v-if="log.selfie_url" :src="log.selfie_url" class="w-full h-full object-cover" />
-                <div v-else class="w-full h-full flex items-center justify-center text-gray-400">
-                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
-                </div>
+              <div class="w-7 h-7 rounded-full bg-amos-primary/10 flex items-center justify-center shrink-0 relative">
+                <span class="font-bold text-[10px] text-amos-primary">{{ log.employee_name.charAt(0).toUpperCase() }}</span>
                 <!-- Indikator Geofence -->
-                <div class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center" :class="log.is_within_geofence ? 'bg-green-500' : 'bg-red-500'">
-                  <svg v-if="log.is_within_geofence" class="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
-                  <svg v-else class="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
+                <div class="absolute -bottom-0 -right-0 w-2.5 h-2.5 rounded-full flex items-center justify-center border border-white" :class="log.is_within_geofence ? 'bg-green-500' : 'bg-red-500'"></div>
+              </div>
+              <div class="flex-1 min-w-0 flex items-center justify-between">
+                <div class="flex items-center gap-2 truncate">
+                  <span class="text-[10px] text-slate-400 font-mono tracking-wide w-16 shrink-0">{{ log.employee_nrp }}</span>
+                  <h3 class="font-bold text-slate-700 text-xs truncate">{{ log.employee_name }}</h3>
                 </div>
-              </div>
-              <div class="flex-1 min-w-0">
-                <h3 class="font-bold text-gray-900 truncate">{{ log.employee_name }}</h3>
-                <p class="text-[11px] font-medium text-gray-500 truncate">NRP: {{ log.employee_nrp }}</p>
-              </div>
-              <div class="flex flex-col items-end justify-center gap-1.5 shrink-0">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider" :class="log.type === 'clock_in' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-amber-50 text-amber-700 border border-amber-100'">
-                  {{ log.type === 'clock_in' ? 'Masuk' : 'Keluar' }}
-                </span>
-                <span class="text-[10px] font-semibold text-gray-400 font-mono">
-                  {{ new Date(log.recorded_at).toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit', second:'2-digit'}) }}
-                </span>
+                <div class="flex items-center gap-3 shrink-0">
+                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider" :class="log.is_within_geofence ? 'text-emerald-600 bg-emerald-50' : 'text-red-600 bg-red-50'">
+                    {{ log.is_within_geofence ? 'Valid' : 'Invalid' }}
+                  </span>
+                  <span class="text-[10px] font-medium text-slate-400 font-mono">
+                    {{ new Date(new Date(log.recorded_at).getTime() + (8 * 3600 * 1000)).toISOString().substr(11, 5) }} WITA
+                  </span>
+                </div>
               </div>
             </div>
           </transition-group>
@@ -88,7 +84,7 @@
             </svg>
           </div>
           <p class="text-sm font-medium text-gray-500">Pilih salah satu log di samping</p>
-          <p class="text-xs mt-1">Untuk melihat foto selfie dan data validasi GPS secara detail.</p>
+          <p class="text-xs mt-1">Untuk melihat data validasi GPS secara detail.</p>
         </div>
 
         <div v-else class="flex-1 overflow-y-auto p-6 flex flex-col gap-6 custom-scrollbar">
@@ -112,21 +108,21 @@
           <!-- Informasi Kehadiran -->
           <div class="grid grid-cols-2 gap-4">
             <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
-              <p class="text-xs text-gray-500 font-medium mb-1">Tipe Presensi</p>
-              <p class="font-bold text-sm" :class="selectedLog.type === 'clock_in' ? 'text-emerald-600' : 'text-amber-600'">
-                {{ selectedLog.type === 'clock_in' ? 'Clock In (Masuk)' : 'Clock Out (Keluar)' }}
+              <p class="text-xs text-gray-500 font-medium mb-1">Status Kehadiran</p>
+              <p class="font-bold text-sm text-emerald-600">
+                Hadir (Verified)
               </p>
             </div>
             <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
-              <p class="text-xs text-gray-500 font-medium mb-1">Waktu</p>
+              <p class="text-xs text-gray-500 font-medium mb-1">Waktu Validasi</p>
               <p class="font-bold text-sm text-gray-800">
-                {{ new Date(selectedLog.recorded_at).toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit', second:'2-digit'}) }}
+                {{ new Date(new Date(selectedLog.recorded_at).getTime() + (8 * 3600 * 1000)).toISOString().substr(11, 5) }} WITA
               </p>
             </div>
           </div>
 
           <!-- Validasi Lokasi (Geofencing) -->
-          <div>
+          <div class="flex-1 flex flex-col">
             <h4 class="text-xs font-bold text-gray-800 uppercase tracking-wider mb-3">Validasi Lokasi (Geofencing)</h4>
             <div class="rounded-xl border p-4 flex gap-4 items-start" :class="selectedLog.is_within_geofence ? 'bg-emerald-50 border-emerald-100' : 'bg-rose-50 border-rose-100'">
               <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" :class="selectedLog.is_within_geofence ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'">
@@ -135,7 +131,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
               </div>
-              <div>
+              <div class="flex-1">
                 <p class="font-bold text-sm mb-1" :class="selectedLog.is_within_geofence ? 'text-emerald-800' : 'text-rose-800'">
                   {{ selectedLog.is_within_geofence ? 'Di Dalam Area Kerja' : 'Di Luar Area Kerja' }}
                 </p>
@@ -145,24 +141,6 @@
                 <div class="mt-2 text-[10px] font-mono bg-white/50 px-2 py-1 rounded inline-block" :class="selectedLog.is_within_geofence ? 'text-emerald-700' : 'text-rose-700'">
                   GPS: {{ selectedLog.latitude }}, {{ selectedLog.longitude }}
                 </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Foto Selfie -->
-          <div class="flex-1 flex flex-col min-h-[250px]">
-            <h4 class="text-xs font-bold text-gray-800 uppercase tracking-wider mb-3">Foto Bukti (Selfie)</h4>
-            <div class="flex-1 bg-gray-100 rounded-xl border border-gray-200 overflow-hidden relative group">
-              <img v-if="selectedLog.selfie_url" :src="selectedLog.selfie_url" alt="Selfie" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-              <div v-else class="w-full h-full flex flex-col items-center justify-center text-gray-400">
-                <svg class="w-10 h-10 mb-2 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                <span class="text-xs font-medium">Foto tidak tersedia</span>
-              </div>
-              
-              <!-- Badge Keterlambatan overlay pada foto -->
-              <div v-if="selectedLog.is_late" class="absolute top-3 left-3 bg-red-500/90 backdrop-blur text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-lg">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                Terlambat {{ selectedLog.late_minutes }} Menit
               </div>
             </div>
           </div>
@@ -247,10 +225,10 @@ const connectSSE = () => {
 
 const fetchTodayLogs = async () => {
   try {
-    // Gunakan zona waktu lokal untuk mendapatkan tanggal hari ini
     const now = new Date()
-    // Mengurangi offset timezone agar toISOString() mengembalikan tanggal lokal yang benar
-    const today = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().split('T')[0]
+    // Manual UTC+8 offset
+    const utc8Time = new Date(now.getTime() + (8 * 3600 * 1000))
+    const today = `${utc8Time.getUTCFullYear()}-${String(utc8Time.getUTCMonth()+1).padStart(2, '0')}-${String(utc8Time.getUTCDate()).padStart(2, '0')}`
     
     const response = await api.get('/attendances', {
       params: {

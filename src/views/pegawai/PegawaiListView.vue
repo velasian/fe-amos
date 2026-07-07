@@ -241,19 +241,16 @@
               <td class="px-5 py-4">
                 <div class="flex items-center gap-3.5">
                   <div class="relative">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-teal-500 to-emerald-500 text-white flex items-center justify-center font-bold shadow-sm">
+                    <div v-if="!emp.profilePhotoUrl" class="w-10 h-10 rounded-full bg-gradient-to-tr from-teal-500 to-emerald-500 text-white flex items-center justify-center font-bold shadow-sm">
                       {{ emp.name.charAt(0).toUpperCase() }}
                     </div>
-                    <span 
-                      class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-white"
-                      :class="emp.status === 'AKTIF' ? 'bg-teal-500' : 'bg-rose-500'"
-                    ></span>
+                    <img v-else :src="emp.profilePhotoUrl" class="w-10 h-10 rounded-full object-cover shadow-sm border border-slate-200" :alt="emp.name" />
                   </div>
                   <div class="flex flex-col">
                     <span class="font-bold text-slate-800">{{ emp.name }}</span>
                     <div class="flex items-center gap-2 mt-0.5">
                       <span class="text-xs font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">{{ emp.nrp }}</span>
-                      <span class="text-xs text-slate-400">{{ emp.gender === 'M' ? 'Laki-laki' : 'Perempuan' }}</span>
+                      <span class="text-xs text-slate-400">{{ (emp.gender === 'M' || emp.gender === 'L') ? 'Laki-laki' : 'Perempuan' }}</span>
                     </div>
                   </div>
                 </div>
@@ -443,7 +440,7 @@
         </p>
       </div>
       <template #footer>
-        <AmosButton variant="secondary" class="flex-1" @click="showDeleteModal = false">Batal</AmosButton>
+        <AmosButton variant="outline" class="flex-1" @click="showDeleteModal = false">Batal</AmosButton>
         <AmosButton variant="danger" class="flex-1" @click="isBulkDelete ? executeBulkDelete() : executeDelete()">Ya, Hapus</AmosButton>
       </template>
     </AmosModal>
@@ -485,6 +482,7 @@ import {
 
 import { usePegawaiStore } from '../../stores/pegawai'
 import { useToastStore } from '../../stores/toast'
+import api from '../../api/axios'
 
 const router = useRouter()
 const pegawaiStore = usePegawaiStore()
@@ -821,12 +819,48 @@ const displayedPages = computed(() => {
 
 const handleSavePegawai = async (formData) => {
   try {
-    await pegawaiStore.createEmployee(formData)
+    // Step 1: Buat akun User (agar pegawai bisa login di mobile)
+    const userRes = await api.post('/auth/register-employee', {
+      nama_lengkap: formData.name.toUpperCase(),
+      nrp: formData.nrp.toUpperCase(),
+      email: formData.email,
+      password: formData.password
+    })
+    const userId = userRes.data.data?.id || userRes.data.user_id
+
+    // Step 2: Buat data Employee dengan field names yang sesuai backend
+    const empRes = await pegawaiStore.createEmployee({
+      user_id: userId,
+      nrp: formData.nrp.toUpperCase(),
+      name: formData.name.toUpperCase(),
+      gender: formData.gender,
+      position_id: Number(formData.positionId) || 0,
+      department_id: Number(formData.departmentId) || 0,
+      job_site_id: Number(formData.jobSiteId) || 0,
+      status: 'AKTIF',
+      join_date: formData.contractStart || ''
+    })
+
+    // Step 3: Buat kontrak jika data kontrak diisi
+    const employeeId = empRes?.data?.id
+    if (employeeId && formData.contractTypeId && formData.contractStart) {
+      try {
+        await api.post(`/employees/${employeeId}/contracts`, {
+          contract_type_id: Number(formData.contractTypeId),
+          decree_number: formData.contractNo || '',
+          start_date: formData.contractStart,
+          end_date: formData.contractEnd || '2099-12-31'
+        })
+      } catch (contractErr) {
+        console.error('Kontrak gagal dibuat, tapi pegawai sudah tersimpan:', contractErr)
+      }
+    }
+
     toast.success('Berhasil menambah pegawai!')
     viewMode.value = 'list'
     fetchEmployees()
   } catch (err) {
-    toast.error('Gagal menyimpan: ' + (pegawaiStore.error || err.message))
+    toast.error('Gagal menyimpan: ' + (err.response?.data?.error || err.response?.data?.message || pegawaiStore.error || err.message))
   }
 }
 

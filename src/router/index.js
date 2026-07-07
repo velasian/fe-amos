@@ -30,7 +30,7 @@ const routes = [
       {
         path: 'kehadiran',
         name: 'Rekapitulasi Kehadiran',
-        component: ComingSoonView // Placeholder until built
+        component: () => import('../views/attendance/AttendanceRecapView.vue')
       },
       {
         path: 'live-log',
@@ -50,32 +50,28 @@ const routes = [
       {
         path: 'cuti',
         name: 'Cuti',
-        component: ComingSoonView
+        component: () => import('../views/leave/LeaveRequestView.vue')
       },
       {
         path: 'mcu',
         name: 'MCU',
-        component: ComingSoonView
+        component: () => import('../views/mcu/MCUView.vue')
       },
-      {
-        path: 'slip-gaji',
-        name: 'Slip Gaji',
-        component: ComingSoonView
-      },
+
       {
         path: 'pengumuman',
         name: 'Pengumuman',
-        component: ComingSoonView
+        component: () => import('../views/pengumuman/PengumumanView.vue')
       },
       {
         path: 'pengguna',
         name: 'Pengguna',
-        component: ComingSoonView
+        component: () => import('../views/auth/HakAksesView.vue')
       },
       {
         path: 'rbac',
         name: 'Hak Akses',
-        component: ComingSoonView
+        component: () => import('../views/auth/HakAksesView.vue')
       }
     ]
   },

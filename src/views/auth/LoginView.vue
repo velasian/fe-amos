@@ -49,6 +49,7 @@
 
             <!-- Login Form -->
             <form v-if="mode === 'login'" @submit.prevent="handleLogin" class="space-y-4 sm:space-y-5">
+          <!-- BAGIAN INPUT EMAIL/NRP: Di sini pengguna memasukkan email atau NRP mereka -->
           <AmosInput 
             v-model.trim="form.identifier" 
             id="identifier" 
@@ -64,6 +65,7 @@
           </AmosInput>
 
           <div>
+            <!-- BAGIAN INPUT KATA SANDI: Di sini pengguna memasukkan kata sandi -->
             <AmosInput 
               v-model="form.password" 
               id="password" 
@@ -130,6 +132,8 @@
             </div>
           </div>
 
+          <!-- BAGIAN BUTTON LOGIN: Tombol untuk melakukan proses masuk/login. -->
+         
           <AmosButton 
             type="submit" 
             class="w-full mt-0" 

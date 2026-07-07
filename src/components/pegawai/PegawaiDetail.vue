@@ -160,15 +160,14 @@
               <PhBriefcase :size="18" /> Posisi & Penempatan
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <!-- Jika mode read, tampilkan nama jabatan, jika mode edit tampilkan select ID -->
               <DetailItem v-if="!editMode.kepegawaian" label="Jabatan" :value="employee?.position?.name || employee?.position" />
-              <DetailItem v-else label="Jabatan (ID)" :value="employee?.position_id" type="number" v-model="form.position_id" :edit-mode="true" />
+              <DetailItem v-else label="Jabatan" :value="employee?.position_id" type="select" :options="positionOptions" v-model="form.position_id" :edit-mode="true" />
               
               <DetailItem v-if="!editMode.kepegawaian" label="Departemen" :value="employee?.department?.name || employee?.department" />
-              <DetailItem v-else label="Departemen (ID)" :value="employee?.department_id" type="number" v-model="form.department_id" :edit-mode="true" />
+              <DetailItem v-else label="Departemen" :value="employee?.department_id" type="select" :options="departmentOptions" v-model="form.department_id" :edit-mode="true" />
               
               <DetailItem v-if="!editMode.kepegawaian" label="Job Site" :value="employee?.job_site?.name || employee?.jobSite" />
-              <DetailItem v-else label="Job Site (ID)" :value="employee?.job_site_id" type="number" v-model="form.job_site_id" :edit-mode="true" />
+              <DetailItem v-else label="Job Site" :value="employee?.job_site_id" type="select" :options="jobSiteOptions" v-model="form.job_site_id" :edit-mode="true" />
             </div>
           </div>
         </div>
@@ -300,7 +299,7 @@
       </div>
       
       <template #footer>
-        <AmosButton variant="secondary" @click="showContractModal = false">Batal</AmosButton>
+        <AmosButton variant="outline" @click="showContractModal = false">Batal</AmosButton>
         <AmosButton variant="primary" @click="saveContract" :loading="saving">
           {{ saving ? 'Menyimpan...' : 'Simpan Kontrak' }}
         </AmosButton>
@@ -351,15 +350,31 @@ const form = reactive({})
 
 // State Master Data
 const contractTypes = ref([])
+const positions = ref([])
+const departments = ref([])
+const jobSites = ref([])
 
 onMounted(async () => {
   try {
-    const res = await api.get('/masters/contract-types')
-    contractTypes.value = res.data?.data || []
+    const [ctRes, posRes, deptRes, siteRes] = await Promise.all([
+      api.get('/masters/contract-types'),
+      api.get('/masters/positions'),
+      api.get('/masters/departments'),
+      api.get('/masters/job-sites')
+    ])
+    contractTypes.value = ctRes.data?.data || []
+    positions.value = posRes.data?.data || []
+    departments.value = deptRes.data?.data || []
+    jobSites.value = siteRes.data?.data || []
   } catch (err) {
-    console.error('Failed to fetch contract types', err)
+    console.error('Failed to fetch master data', err)
   }
 })
+
+// Options untuk Dropdown Edit Kepegawaian
+const positionOptions = computed(() => positions.value.map(p => ({ value: p.id, label: p.name })))
+const departmentOptions = computed(() => departments.value.map(d => ({ value: d.id, label: d.name })))
+const jobSiteOptions = computed(() => jobSites.value.map(s => ({ value: s.id, label: s.name })))
 
 // =============================================
 // DOKUMEN: State & Konfigurasi
@@ -616,8 +631,13 @@ const cancelEdit = (tab) => {
 
 const saveEdit = (tab) => {
   console.log('Menyimpan data:', tab, form)
-  // TODO: Implementasi panggil API update
-  alert('Data berhasil disimpan secara lokal!')
+  
+  if (tab === 'kepegawaian') {
+    if (form.position_id) form.position_id = Number(form.position_id)
+    if (form.department_id) form.department_id = Number(form.department_id)
+    if (form.job_site_id) form.job_site_id = Number(form.job_site_id)
+  }
+  
   editMode[tab] = false
   emit('save', form)
 }

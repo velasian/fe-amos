@@ -51,6 +51,17 @@ export const usePegawaiStore = defineStore('pegawai', {
           }
           
           emp.biodataCompletion = Math.round((filled / total) * 100)
+          
+          // Request photo if profile photo relation exists
+          if (emp.profile_photo && emp.profile_photo.id) {
+            api.get(`/files/${emp.profile_photo.id}/download`)
+              .then(res => {
+                if (res.data && res.data.data && res.data.data.download_url) {
+                  emp.profilePhotoUrl = res.data.data.download_url
+                }
+              })
+              .catch(err => console.error('Gagal mengambil foto profil:', err))
+          }
         })
         
         this.employees = list
